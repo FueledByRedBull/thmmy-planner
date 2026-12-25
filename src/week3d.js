@@ -37,6 +37,7 @@ const PHONE_WIDTH=.92,PHONE_FIT=.98,SLAB=.5;
 const HERO_AZ=-.50,HERO_EL=.64;
 // Shared scratch math objects (zero-GC across geometry, physics, picking, and camera framing).
 const UP=new Vector3(0,1,0),v1=new Vector3(),v2=new Vector3(),v3=new Vector3(),v4=new Vector3(),v5=new Vector3(),q1=new Quaternion(),q2=new Quaternion(),m4=new Matrix4();
+const sw1=new Vector3(),sw2=new Vector3(),sw3=new Vector3(),swq=new Quaternion();
 const BLACK=new Color('#000000'),PINK=new Color('#ff4fa8'),CHROME_HOVER=new Color('#cfd6e4');
 const quadBuf=new Float32Array(8),bufA=new Float32Array(24),bufB=new Float32Array(24);
 const airList=[],floorList=[],pickList=[],hitOut=[];
@@ -1356,11 +1357,17 @@ const hax={x:0,v:0},hay={x:0,v:0},haz={x:0,v:0};
 const G=22,DEAL=40,GRIP=600,SLIP=.25,SKY_G=10,HOVER=.55;
 const sweep=(a,b)=>a.e.day-b.e.day||a.e.start-b.e.start||a.e.lane-b.e.lane;
 let sky=null,deal=null,rising=false,armed=false,topArmed=false,anyDealt=false,prevP=-1,pMoved=0,heading=0;
+function anyAir(){
+ for(const s of slabs.values())if(s.air)return true;
+ return false;
+}
 function fillAir(){
- airList.length=0;floorList.length=0;
- for(const s of slabs.values()){
-  if(s.air){airList.push(s);if(s.air.mode==='floor')floorList.push(s);}
- }
+ airList.length=0;
+ for(const s of slabs.values())if(s.air)airList.push(s);
+}
+function fillFloor(){
+ floorList.length=0;
+ for(const s of slabs.values())if(s.air&&s.air.mode==='floor')floorList.push(s);
 }
 // Closed-form half vertical extent of an oriented slab box (zero allocation).
 function halfY(slab,q,s){
@@ -1445,12 +1452,13 @@ function fling(slab,omega){
 }
 function skyward(slab,c,out,grow=1){
  const a=slab.air,s=a.s;
- out.setFromMatrixColumn(camera.matrixWorld,1).multiplyScalar(a.dy).addScaledVector(v5.setFromMatrixColumn(camera.matrixWorld,0),a.dx).applyQuaternion(q2.copy(air.quaternion).invert());
- const w=air.localToWorld(v4.copy(c)).project(camera);
- if(w.z>1)return 0;
- const unit=camera.position.distanceTo(v4.copy(c).applyMatrix4(air.matrixWorld))*Math.tan(camera.fov*Math.PI/360);
- const side=Math.abs(a.dx)>1e-3?(1.1-w.x*Math.sign(a.dx))*unit*camera.aspect/Math.abs(a.dx):Infinity;
- return Math.min(side,(1.1-w.y)*unit/a.dy)+Math.hypot(slab.w*s.x,slab.h*s.y,slab.d*s.z)/2*grow;
+ out.setFromMatrixColumn(camera.matrixWorld,1).multiplyScalar(a.dy).addScaledVector(sw3.setFromMatrixColumn(camera.matrixWorld,0),a.dx).applyQuaternion(swq.copy(air.quaternion).invert());
+ const w=air.localToWorld(sw1.copy(c)),ndcP=sw2.copy(w).project(camera);
+ // Behind the lens it is out of sight already (and its projection is mirrored, so the sums below would never end).
+ if(ndcP.z>1)return 0;
+ const unit=camera.position.distanceTo(w)*Math.tan(camera.fov*Math.PI/360);
+ const side=Math.abs(a.dx)>1e-3?(1.1-ndcP.x*Math.sign(a.dx))*unit*camera.aspect/Math.abs(a.dx):Infinity;
+ return Math.min(side,(1.1-ndcP.y)*unit/a.dy)+Math.hypot(slab.w*s.x,slab.h*s.y,slab.d*s.z)/2*grow;
 }
 const eye=out=>air.worldToLocal(out.copy(camera.position));
 function throwUp(now){
@@ -1461,17 +1469,16 @@ function throwUp(now){
  list.sort(sweep);
  list.forEach((slab,i)=>{
   const a=takeOff(slab,'sky');
-  // Individualized radial velocity + twist burst outward from center so the week erupts dynamically.
-  const radX=a.c.x,radZ=a.c.z,radL=Math.hypot(radX,radZ)||1;
+  // Each leaves along its own line: up and outward from its screen position so the week erupts past the lens.
   const at=air.localToWorld(v2.copy(a.c)).project(camera);
-  const ax=at.x*camera.aspect*.95+(radX/radL)*.35,ay=1+Math.max(0,at.y)*.55,al=Math.hypot(ax,ay);
+  const ax=at.x*camera.aspect*.85,ay=1+Math.max(0,at.y)*.5,al=Math.hypot(ax,ay);
   a.dx=ax/al;a.dy=ay/al;a.near=1;
   const reach=Math.max(.5,skyward(slab,a.c,v1));
-  const boost=1+(radL/5.5)*.22+(Math.random()-.5)*.14;
+  const boost=1+(Math.random()-.5)*.12;
   a.mode='up';a.t0=now+i*12;a.pace=reach/.3;
   a.v.copy(v1).multiplyScalar(reach/.3*boost+SKY_G*.15);
-  a.v.addScaledVector(v2.setFromMatrixColumn(camera.matrixWorld,0).applyQuaternion(q1.copy(air.quaternion).invert()),(radX/radL)*.9+(Math.random()-.5)*1.4);
-  a.w.set((Math.random()-.5)*1.2,radZ/radL*.6+(Math.random()-.5),(Math.random()-.5)*1.2).normalize().multiplyScalar(3.6+Math.random()*2.8);
+  a.v.addScaledVector(v2.setFromMatrixColumn(camera.matrixWorld,0).applyQuaternion(q1.copy(air.quaternion).invert()),(Math.random()-.5)*1.4);
+  a.w.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(3.4+Math.random()*2.4);
   const u=Math.min(a.s.x,a.s.z);a.pop=new Vector3(u,u,u);
  });
  sky={phase:'up',t:now};
@@ -1488,12 +1495,12 @@ function stepAir(now,dt,p,R,e){
   slab.slip=over?(slab.slip||0)+dt:0;
   if(slab.slip>SLIP){slab.slip=0;fling(slab,omega);}
  }
- fillAir();
  if(p<=FREE&&!sky&&!deal)topArmed=true;
- if(topArmed&&heading>0&&p>.05&&R){topArmed=false;if(!airList.length)lift(now);}
+ if(topArmed&&heading>0&&p>.05&&R){topArmed=false;if(!anyAir())lift(now);}
  if(anyDealt&&(e<.995||R?.el!==calendarWrap))undeal();
- if(!armed&&p>=.95&&!airList.length)armed=true;
+ if(!armed&&p>=.95&&!anyAir())armed=true;
  if(armed&&R&&heading<0&&p<.9){armed=false;throwUp(now);}
+ fillAir();
  if(!airList.length){sky=deal=null;return false;}
  if(deal?.phase==='hover'&&(e>=.995||now-pMoved>200&&p>FREE||heading<0||p<=FREE)){
   const dealing=airList.filter(s=>s.air.kind==='deal').sort(sweep),gap=Math.min(DEAL,240/Math.max(1,dealing.length));
@@ -1585,6 +1592,7 @@ function stepAir(now,dt,p,R,e){
   if(a.mode!=='wait')place(slab);
  }
  // Tiles resting on the floor nudge apart rather than overlap.
+ fillFloor();
  for(let i=0;i<floorList.length;i++)for(let j=i+1;j<floorList.length;j++){
   const si=floorList[i],sj=floorList[j],a=si.air.c,b=sj.air.c;
   const min=.45*(Math.min(si.w,si.d)+Math.min(sj.w,sj.d));
@@ -1774,7 +1782,7 @@ function cast(x,y){
  ray.intersectObjects(pickList,false,hitOut);
  const hit=hitOut[0];
  const slab=hit?.object.userData.slab;
- return{slab:slab&&!slab.e.sample?slab:null,board:!!hit};
+ return{slab:slab&&!slab.e.sample&&!slab.air?slab:null,board:!!hit};
 }
 const pick=(x,y)=>cast(x,y).slab;
 function touch(){
