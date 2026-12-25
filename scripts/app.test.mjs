@@ -260,3 +260,133 @@ test('reelRow: a column turns over only while the one below passes 9 to 0, and a
  // In tenths (hours like 0,5) the ones column is never blank.
  assert.equal(reelRow(5,1,1),11);
 });
+
+test('nextCard: three simultaneous courses use Greek comma and "και" conjunction',()=>{
+ const card=cardAt([meet('1','a',540,660,'Α1'),meet('2','b',540,660,'Β2'),meet('3','c',540,660,'Γ3')],10,0);
+ assert.equal(card.names,'Ανάλυση, Φυσική και Άλγεβρα');
+ const next=cardAt([meet('1','a',600,660),meet('2','b',600,660),meet('3','c',600,660)],9,30);
+ assert.equal(next.names,'Ανάλυση, Φυσική και Άλγεβρα');
+});
+
+test('validateTransfer: accepts null event URL and 4-digit codes, rejects malformed codes and javascript URLs',()=>{
+ const sourcesAt=source.indexOf('const SOURCES='),limitAt=source.indexOf('const TRANSFER_LIMIT'),encodeAt=source.indexOf('async function encodeTransfer');
+ assert.ok(sourcesAt>=0&&limitAt>=0&&encodeAt>limitAt,'SOURCES or TRANSFER_LIMIT…validateTransfer moved in assets/app.js');
+ const validateTransfer=new Function(source.slice(sourcesAt,source.indexOf('\n',sourcesAt))+source.slice(limitAt,encodeAt)+';return validateTransfer;')();
+ const makeEvent=(courseId,url)=>({id:`fall|${courseId}|0|540|660|%CE%94%CE%B9%CE%AC%CE%BB%CE%B5%CE%BE%CE%B7|A1`,courseId,semester:1,day:0,start:540,end:660,type:'Διάλεξη',room:'A1',teacher:'Καθηγητής',url});
+ const payload=(courseId,url)=>({
+  theme:'light',
+  data:{
+   catalog:[{id:courseId,name:'Μάθημα',semester:1,domain:null,mandatory:true,url:null}],
+   fall:{events:[makeEvent(courseId,url)],published:true,sourceUrl:'https://www.e-ce.uth.gr/studies/undergraduate/fall-timetable/year/',fetchedAt:'2026-10-01T10:00:00.000Z'},
+   spring:{events:[],published:false,sourceUrl:'https://www.e-ce.uth.gr/studies/undergraduate/spring-timetable/year/',fetchedAt:'2026-10-01T10:00:00.000Z'},
+   catalogFetchedAt:'2026-10-01T10:00:00.000Z'
+  },
+  state:{season:'fall',selected:{fall:[courseId],spring:[]},passed:[],excluded:[],labs:[],review:[],creditTo:{},colors:{[courseId]:'#4a6cf0'},colorMode:'course',entryYear:'new',studySemester:'1',passedComplete:true,provider:'jina'}
+ });
+ const ok=validateTransfer(payload('ECE1001',null));
+ assert.equal(ok.data.fall.events[0].courseId,'ECE1001');
+ assert.equal(ok.data.fall.events[0].url,null);
+ assert.throws(()=>validateTransfer(payload('ECE1001','javascript:alert(1)')),/μη έγκυρα/);
+ assert.throws(()=>validateTransfer(payload('ECE12',null)),/μη έγκυρα/);
+ assert.throws(()=>validateTransfer(payload('ECE12345',null)),/μη έγκυρα/);
+});
+
+test('baseColor: rejects tampered non-hex colors from storage and falls back to palette',()=>{
+ const from=source.indexOf('const isHexColor='),to=source.indexOf('const channels=');
+ assert.ok(from>=0&&to>from,'isHexColor…baseColor moved in assets/app.js');
+ const COLORS=['#4a6cf0','#f0b23c'];
+ const state={colors:{ECE101:'red;background-image:url(javascript:1)','semester-1':'#112233'},colorMode:'course'};
+ const baseColor=new Function('COLORS','state','colorKey','courseSlot',source.slice(from,to)+';return baseColor;')(COLORS,state,c=>state.colorMode==='course'?c.id:`semester-${c.semester}`,()=>1);
+ assert.equal(baseColor({id:'ECE101',semester:1}),'#f0b23c');
+ state.colorMode='semester';
+ assert.equal(baseColor({id:'ECE101',semester:1}),'#112233');
+});
+
+test('dateText: returns Greek unknown-date label for invalid or empty dates',()=>{
+ const line=source.match(/const dateText=.*;/)?.[0];
+ assert.ok(line,'dateText moved in assets/app.js');
+ const dateText=new Function(line+';return dateText;')();
+ assert.equal(dateText(''),'Άγνωστη ημερομηνία');
+ assert.equal(dateText('not-a-date'),'Άγνωστη ημερομηνία');
+ assert.equal(dateText(null),'Άγνωστη ημερομηνία');
+ assert.notEqual(dateText('2026-10-01T10:00:00.000Z'),'Άγνωστη ημερομηνία');
+});
+
+test('clashNames: resolves unique course names from eventsById Map and ignores missing entries',()=>{
+ const line=source.match(/function clashNames\([^)]*\)\{.*\}/)?.[0];
+ assert.ok(line,'clashNames moved in assets/app.js');
+ const catalog={A:{name:'Ανάλυση'},B:{name:'Φυσική'}};
+ const clashNames=new Function('course',line+';return clashNames;')(id=>catalog[id]);
+ const eventsById=new Map([['e1',{id:'e1',courseId:'A'}],['e2',{id:'e2',courseId:'B'}],['e3',{id:'e3',courseId:'A'}]]);
+ const partners=new Map([['x',['e1','e2','e3','missing']]]);
+ assert.deepEqual(clashNames(partners,eventsById,'x'),['Ανάλυση','Φυσική']);
+ assert.deepEqual(clashNames(partners,eventsById,'none'),[]);
+});
+
+test('rebuildDataIndexes & slotSummary: O(1) maps populate, cache slots, and clear on rebuild',()=>{
+ const idxFrom=source.indexOf('const EMPTY_ARR='),idxTo=source.indexOf('rebuildDataIndexes();');
+ assert.ok(idxFrom>=0&&idxTo>idxFrom,'rebuildDataIndexes moved in assets/app.js');
+ const slotFrom=source.indexOf('function slotSummary('),slotTo=source.indexOf('// The current 2023+');
+ assert.ok(slotFrom>=0&&slotTo>slotFrom,'slotSummary moved in assets/app.js');
+ const fn=new Function('data','GUIDE','state','norm','isLab','SHORT_DAYS','clock',
+  source.slice(idxFrom,idxTo)+
+  '\nconst meetings=id=>meetingsBySeason[state.season].get(id)||EMPTY_ARR;\n'+
+  source.slice(slotFrom,slotTo)+
+  '\nreturn {rebuildDataIndexes,get:()=>({catalogById,catalogIndexById,guideById,searchKeyById,meetingsBySeason,slotSummaryCache}),meetings,slotSummary};');
+ const data={
+  catalog:[{id:'ECE101',name:'Άλγεβρα'},{id:'ECE102',name:'Φυσική'}],
+  fall:{events:[{id:'f1',courseId:'ECE101',day:0,start:540,end:660,type:'Διάλεξη'}]},
+  spring:{events:[{id:'s1',courseId:'ECE102',day:2,start:600,end:720,type:'Εργαστήριο'}]}
+ };
+ const state={season:'fall'};
+ const h=fn(data,{courses:[{id:'ECE101',ects:5}]},state,s=>s.toLowerCase(),e=>e.type==='Εργαστήριο',['Δε','Τρ','Τε','Πε','Πα'],n=>String(n/60));
+ h.rebuildDataIndexes();
+ const m=h.get();
+ assert.equal(m.catalogById.get('ECE101').name,'Άλγεβρα');
+ assert.equal(m.catalogIndexById.get('ECE102'),1);
+ assert.equal(m.guideById.get('ECE101').ects,5);
+ assert.equal(m.searchKeyById.get('ECE101'),'άλγεβρα ece101');
+ assert.equal(h.meetings('ECE101').length,1);
+ assert.equal(h.meetings('NOPE').length,0);
+ assert.equal(h.slotSummary({id:'ECE101'}),'Δε 9-11');
+ assert.equal(m.slotSummaryCache.size,1);
+ data.fall.events=[{id:'f2',courseId:'ECE101',day:1,start:720,end:840,type:'Διάλεξη'}];
+ h.rebuildDataIndexes();
+ assert.equal(h.get().slotSummaryCache.size,0);
+ assert.equal(h.slotSummary({id:'ECE101'}),'Τρ 12-14');
+ state.season='spring';
+ assert.equal(h.slotSummary({id:'ECE102'}),'Τε 10-12');
+});
+
+test('tintLight, tintDark & mixDark: adapt pale hues and keep WCAG >= 4.5:1 text contrast across all palette slots',()=>{
+ const from=source.indexOf('const channels='),to=source.indexOf('function layoutEvents(');
+ assert.ok(from>=0&&to>from,'channels…mixDark moved in assets/app.js');
+ const colorsMatch=source.match(/const COLORS=(\[[^\]]+\]);/);
+ assert.ok(colorsMatch,'COLORS moved in assets/app.js');
+ const COLORS=new Function(`return ${colorsMatch[1]};`)();
+ const {channels,luminance,onColor,quietText,tintLight,tintDark,mixDark}=new Function(source.slice(from,to)+';return {channels,luminance,onColor,quietText,tintLight,tintDark,mixDark};')();
+ const ratio=(a,b)=>{const la=luminance(a),lb=luminance(b);return (Math.max(la,lb)+.05)/(Math.min(la,lb)+.05);};
+ const mix=(a,b,p)=>a.map((v,i)=>Math.round(v*p+b[i]*(1-p)));
+ // Pale hues scale up in light mode and down in dark mode; deep/mid hues stay at 30% / 90%.
+ assert.equal(tintLight('#d7e3ff'),58);
+ assert.equal(tintDark('#d7e3ff'),83);
+ assert.equal(tintLight('#ffeaa6'),67);
+ assert.equal(tintDark('#ffeaa6'),80);
+ for(const deep of ['#2b3f9e','#98600f','#4a6cf0','#f0b23c','#6f7a92']){
+  assert.equal(tintLight(deep),30,`${deep} tintLight`);
+  assert.equal(tintDark(deep),90,`${deep} tintDark`);
+ }
+ // Extremes clamp cleanly to their intended ranges.
+ assert.deepEqual([tintLight('#000000'),tintDark('#000000')],[30,90]);
+ assert.deepEqual([tintLight('#ffffff'),tintDark('#ffffff')],[76,76]);
+ // Every palette colour passes WCAG AA (4.5:1) for light ink, dark on-colour, and dark quiet text.
+ const lightInk=channels('#121318'),white=[255,255,255];
+ for(const c of COLORS){
+  const lightFill=mix(channels(c),white,tintLight(c)/100);
+  assert.ok(ratio(lightFill,lightInk)>=4.5,`${c} light contrast < 4.5:1`);
+  const darkHex=mixDark(c),darkFill=channels(darkHex),onRgb=channels(onColor(darkHex));
+  assert.ok(ratio(darkFill,onRgb)>=4.5,`${c} dark onColor contrast < 4.5:1`);
+  const a=quietText(darkHex),dimRgb=onRgb.map((v,i)=>v*a+darkFill[i]*(1-a));
+  assert.ok(ratio(darkFill,dimRgb)>=4.5,`${c} dark quietText contrast < 4.5:1`);
+ }
+});

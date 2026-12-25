@@ -101,11 +101,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  color-scheme:light;
  --bg:#eceef1;--sheet:#f7f8fa;--surface:#ffffff;--surface-2:#eceef2;--surface-3:#e0e3e8;
  --line:#dadde3;--line-strong:#c4c8d0;
- --text:#121318;--text-2:#3c3f48;--text-3:#62666f;
+ --text:#121318;--text-2:#3c3f48;--text-3:#565a63;
  --accent:#ef1a84;--accent-hover:#d40f72;--on-accent:#0e0e0e;--accent-soft:#ef1a8414;
- --success:#0f7a3d;--success-soft:#0f7a3d14;
+ --success:#0c6632;--success-text:#0a582b;--success-soft:#0f7a3d14;
  --warning:#985200;--warning-soft:#e8890c1a;
- --danger:#d61f3a;--danger-soft:#d61f3a12;--danger-text:#b81530;
+ --danger:#d61f3a;--danger-soft:#d61f3a12;--danger-text:#b81530;--on-danger:#ffffff;
  /* Field outlines: 3:1 against the sheet and the raised surfaces (WCAG 1.4.11); fills stay quiet. */
  --field-line:#858585;
  --shadow-md:0 12px 28px -12px #0e0e0e2e,0 2px 6px -2px #0e0e0e14;
@@ -117,9 +117,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --band:color-mix(in srgb,var(--text) 2%,transparent);
  /* Shapes: everything you press is a pill; surfaces are soft rectangles. */
  --pill:999px;--r-sheet:28px;--r-lg:20px;--r-md:14px;--r-sm:10px;--r-block:12px;
- --ease:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.16,1,.3,1);
+ --ease:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.23,1,.32,1);
  --studio:#e3e5e9;
- --side:340px;--hour:56px;--bar:76px;--gutter:max(20px,2vw,calc((100vw - 2080px)/2 + 2vw));--close:#0e0e0e;
+ --side:340px;--hour:56px;--bar:76px;--bar-safe:calc(var(--bar) + env(safe-area-inset-top, 0px));--gutter:max(20px,2vw,calc((100vw - 2080px)/2 + 2vw));--close:#0e0e0e;
  /* Scroll offset where the planner sheet reaches the header: hero height minus the overlap. */
  --dock:calc(max(100svh,600px) - 13svh);
  font:400 14px/1.5 Geologica,'Noto Sans',system-ui,sans-serif;color:var(--text);background:var(--bg);
@@ -129,11 +129,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  color-scheme:dark;
  --bg:#0a0a0b;--sheet:#101012;--surface:#17171a;--surface-2:#1d1d21;--surface-3:#28282d;
  --line:#232327;--line-strong:#36363c;
- --text:#f2f2f2;--text-2:#bdbdbd;--text-3:#8f8f8f;
+ --text:#f2f2f2;--text-2:#bdbdbd;--text-3:#9e9e9e;
  --accent:#ff4fa8;--accent-hover:#ff73ba;--on-accent:#0e0e0e;--accent-soft:#ff4fa81f;
- --success:#4ade80;--success-soft:#4ade801a;
+ --success:#4ade80;--success-text:#4ade80;--success-soft:#4ade801a;
  --warning:#fbbf24;--warning-soft:#fbbf241a;
- --danger:#ff5c6c;--danger-soft:#ff5c6c1c;--danger-text:#ff5c6c;
+ --danger:#ff5c6c;--danger-soft:#ff5c6c1c;--danger-text:#ff5c6c;--on-danger:#0e0e0e;
  --field-line:#707070;
  --shadow-md:0 14px 30px -14px #000d,0 2px 6px -2px #0009;
  --shadow-lg:0 36px 72px -28px #000,0 6px 16px -6px #000a;
@@ -142,18 +142,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  --band:color-mix(in srgb,var(--text) 3%,transparent);
  --studio:#050505;--close:#050505;
 }
-/* Raised surfaces lean on soft elevation; on ink, where shadows vanish, a hairline marks the edge instead. */
-:root[data-theme=dark] :is(dialog,.data-menu-actions,.hero-tip){border-color:var(--line)}
+/* Raised surfaces lean on soft elevation; on ink, where shadows vanish, a crisp hairline marks the edge instead. */
+:root[data-theme=dark] :is(dialog,.data-menu-actions,.notice,.update-toast){border-color:color-mix(in srgb,var(--text) 11%,transparent)}
+:root[data-theme=dark] .hero-tip{border-color:color-mix(in srgb,var(--text) 14%,transparent)}
 /* Spring with a ~5% overshoot for things that land: digits, flights, blocks. */
 @supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0, .02 2%, .09 4.5%, .36 10%, .72 17%, .93 23%, 1.03 29%, 1.05 35%, 1.03 43%, 1.004 55%, .998 70%, 1)}}
 *,*::before,*::after{box-sizing:border-box}
 /* Native and Lenis jumps, and focus moving by keyboard, all stop clear of the fixed header. The gutter keeps the page
    from shifting when an open dialog locks its scroll. */
-html{scroll-padding-top:var(--bar);scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;scroll-padding-top:var(--bar-safe);scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom, 0px));scrollbar-gutter:stable;-webkit-tap-highlight-color:transparent}
 html:has(dialog:modal){overflow:hidden}
-body{margin:0;min-height:100dvh;background:var(--bg)}
-button,summary,a,select{touch-action:manipulation}
-button,summary{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;min-height:100dvh;background:var(--bg);overscroll-behavior:none}
+button,summary,a,select,input,textarea,label:has(input,select){touch-action:manipulation}
+button,summary,.hero-cta,.brand,.skip,.legend-item,.theme-control{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* Lenis smooth scroll: the one rule of lenis.css this page needs. */
 html.lenis,html.lenis body{height:auto}
 /* Keyboard users can jump past the header straight to the planner. */
@@ -176,18 +177,19 @@ h1,h2,h3{margin:0;text-wrap:balance}
 /* ---------- Controls: pills that press, never lift ---------- */
 button,input,select,textarea{font:inherit;color:inherit}
 button,select,summary,input[type=color],input[type=checkbox]{cursor:pointer}
-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border:1px solid transparent;border-radius:var(--pill);background:var(--fill);font-size:13px;font-weight:550;line-height:1.3;white-space:nowrap;transition:background-color .18s,border-color .18s,color .18s,box-shadow .18s,transform .18s var(--ease)}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:8px 16px;border:1px solid transparent;border-radius:var(--pill);background:var(--fill);font-size:13px;font-weight:550;line-height:1.3;white-space:nowrap;transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform 140ms var(--ease)}
 @media (hover:hover) and (pointer:fine){button:hover{background:var(--fill-2)}}
 button:active:not(:disabled){transform:scale(.96)}
-button:disabled{opacity:.5;cursor:wait}
-/* Coloured hovers only where a fine pointer can hover, so a tap never leaves one stuck; the plain state also beats button:hover. */
-.primary,.primary:hover{background:var(--text);border-color:transparent;color:var(--sheet)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:is(#refresh,#saveCopy,#generateTransfer,#inspectTransfer):disabled{cursor:wait}
+/* Coloured hovers only where a fine pointer can hover, so a tap never leaves one stuck. */
+.primary{background:var(--text);border-color:transparent;color:var(--sheet)}
 @media (hover:hover) and (pointer:fine){.primary:hover{background:color-mix(in srgb,var(--text) 80%,var(--accent))}}
 .quiet{background:transparent;border-color:transparent;box-shadow:none}
 @media (hover:hover) and (pointer:fine){.quiet:hover{background:var(--fill);border-color:transparent}}
 .link-button{display:inline;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);font-weight:600;text-decoration:underline;text-underline-offset:3px;font-size:inherit;white-space:normal}
 @media (hover:hover) and (pointer:fine){.link-button:hover{background:none;text-decoration-color:var(--accent)}}
-input,select{min-width:0;height:40px;padding:0 16px;border:1px solid var(--field-line);border-radius:var(--pill);background:var(--surface-2);font-size:13px;transition:border-color .18s,box-shadow .18s,background-color .18s}
+input,select{min-width:0;height:40px;padding:0 16px;border:1px solid var(--field-line);border-radius:var(--pill);background:var(--surface-2);font-size:13px;transition:border-color .16s ease,background-color .16s ease}
 @media (hover:hover) and (pointer:fine){input:hover,select:hover{border-color:var(--text-2)}}
 input:focus-visible,select:focus-visible{outline:0;border-color:var(--text);box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 14%,transparent);background:var(--surface)}
 input[type=search]{appearance:none}
@@ -195,15 +197,18 @@ input::placeholder{color:var(--text-3);opacity:1}
 input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--text);flex-shrink:0}
 input[type=checkbox]:focus-visible,.theme-control select:focus-visible{outline:2px solid var(--text);outline-offset:2px;box-shadow:none}
 input[type=file]{height:auto;padding:10px 14px;border-radius:var(--r-md)}
-input[type=file]::file-selector-button{margin-right:12px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:var(--pill);background:var(--surface);color:var(--text);font:inherit;font-weight:550;cursor:pointer}
+input[type=file]::file-selector-button{margin-right:12px;padding:6px 14px;border:1px solid var(--line-strong);border-radius:var(--pill);background:var(--surface);color:var(--text);font:inherit;font-weight:550;cursor:pointer;transition:transform 140ms var(--ease)}
+input[type=file]::file-selector-button:active{transform:scale(.97)}
 @media (hover:hover) and (pointer:fine){input[type=file]::file-selector-button:hover{background:var(--surface-2)}}
 select option{background:var(--surface);color:var(--text)}
+select:not(#theme){appearance:none;-webkit-appearance:none;padding-right:32px;background-image:linear-gradient(45deg,transparent calc(50% - .85px),var(--text-3) calc(50% - .85px) calc(50% + .85px),transparent calc(50% + .85px)),linear-gradient(135deg,transparent calc(50% - .85px),var(--text-3) calc(50% - .85px) calc(50% + .85px),transparent calc(50% + .85px));background-position:right 16.5px center,right 12px center;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+@media (hover:hover) and (pointer:fine){select:not(#theme):hover{background-image:linear-gradient(45deg,transparent calc(50% - .85px),var(--text) calc(50% - .85px) calc(50% + .85px),transparent calc(50% + .85px)),linear-gradient(135deg,transparent calc(50% - .85px),var(--text) calc(50% - .85px) calc(50% + .85px),transparent calc(50% + .85px))}}
 
-/* ---------- Header: a plain bar, clear over the hero, solid once the planner docks under it ---------- */
-.masthead{position:fixed;top:0;left:0;right:0;z-index:50;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--bar);padding:10px calc(max(12px,(100% - 1600px)/2) + 10px)}
-.masthead::after{content:'';position:absolute;inset:0;z-index:-1;background:var(--sheet);opacity:0}
+/* ---------- Header: clear over the hero, frosted glass once the planner docks under it ---------- */
+.masthead{position:fixed;top:0;left:0;right:0;z-index:50;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:20px;height:var(--bar-safe);padding:calc(10px + env(safe-area-inset-top, 0px)) max(var(--gutter),env(safe-area-inset-right, 0px)) 10px max(var(--gutter),env(safe-area-inset-left, 0px))}
+.masthead::after{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--sheet) 82%,transparent);backdrop-filter:blur(18px) saturate(165%);-webkit-backdrop-filter:blur(18px) saturate(165%);border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);opacity:0}
 @supports (animation-timeline:scroll()){
- .masthead::after{animation:dock linear both;animation-timeline:scroll(root);animation-range:calc(var(--dock) - var(--bar) - 160px) calc(var(--dock) - var(--bar) - 20px)}
+ .masthead::after{animation:dock linear both;animation-timeline:scroll(root);animation-range:calc(var(--dock) - var(--bar-safe) - 160px) calc(var(--dock) - var(--bar-safe) - 20px)}
  @keyframes dock{to{opacity:1}}
 }
 /* No scroll timelines: motion.js sets .scroll-docked when the sheet reaches the header. */
@@ -213,8 +218,9 @@ select option{background:var(--surface);color:var(--text)}
  .hero-copy{transition:opacity 180ms var(--ease)}
  .scroll-docked .hero-copy{opacity:0}
 }
-.brand{display:flex;align-items:center;gap:12px;padding-left:4px;color:var(--text);text-decoration:none}
-.brand-mark{display:grid;place-content:center;width:38px;height:38px;flex-shrink:0;border-radius:var(--pill);background:var(--text);color:var(--sheet);font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;text-indent:.04em}
+.brand{display:flex;align-items:center;gap:12px;padding-left:4px;color:var(--text);text-decoration:none;transition:transform 140ms var(--ease)}
+.brand:active{transform:scale(.97)}
+.brand-mark{display:grid;place-content:center;width:38px;height:38px;flex-shrink:0;border-radius:var(--pill);background:var(--text);color:var(--sheet);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--sheet) 22%,transparent);font-size:11px;font-weight:700;line-height:1;letter-spacing:.02em;text-indent:.04em}
 .brand-text{font-size:13px;font-weight:600;line-height:1.25}
 .brand-text small{display:block;color:var(--text-3);font-size:12px;font-weight:400}
 .header-actions{display:flex;align-items:center;gap:2px}
@@ -231,10 +237,11 @@ select option{background:var(--surface);color:var(--text)}
 .data-menu[open] summary{background:var(--fill)}
 @media (hover:hover) and (pointer:fine){.data-menu summary:hover{background:var(--fill)}}
 .data-menu summary:active{transform:scale(.96)}
-.data-menu-actions{position:absolute;right:0;top:calc(100% + 12px);z-index:60;width:300px;max-width:calc(100vw - 32px);padding:8px;background:var(--surface);border:1px solid transparent;border-radius:var(--r-lg);box-shadow:var(--shadow-lg),var(--highlight);transform-origin:top right}
+.data-menu-actions{position:absolute;right:0;top:calc(100% + 12px);z-index:60;width:300px;max-width:calc(100vw - 32px);padding:8px;background:var(--surface);border:1px solid color-mix(in srgb,var(--text) 8%,transparent);border-radius:var(--r-lg);box-shadow:var(--shadow-lg),var(--highlight);transform-origin:top right}
 .data-menu-actions button{display:flex;justify-content:flex-start;width:100%;border:0;box-shadow:none;background:none;border-radius:var(--r-sm);font-weight:500;text-align:left;white-space:normal}
 @media (hover:hover) and (pointer:fine){.data-menu-actions button:hover{background:var(--surface-2)}}
-.data-menu[open] .data-menu-actions{animation:pop-in .2s var(--ease)}
+.data-menu[open] .data-menu-actions{transition:opacity 180ms var(--ease),transform 180ms var(--ease)}
+@starting-style{.data-menu[open] .data-menu-actions{opacity:0;transform:scale(.96) translateY(-4px)}}
 
 /* ---------- Hero: the 3D week in a studio light, then the planner sheet rises over it ---------- */
 /* touch-action: horizontal swipes spin the 3D board (free view); vertical swipes and pinch stay native. */
@@ -247,13 +254,21 @@ select option{background:var(--surface);color:var(--text)}
 .hero-stage.still{position:absolute;bottom:auto;height:max(100svh,600px);clip-path:inset(0 0 13svh 0)}
 .hero-stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .7s var(--ease)}
 .hero-stage.live canvas{opacity:1}
-.hero-tip{position:absolute;left:0;top:0;z-index:1;display:grid;gap:2px;max-width:260px;padding:9px 14px 10px;border:1px solid transparent;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-md);color:var(--text-2);font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .18s}
-.hero-tip.on{opacity:1}
-.hero-tip b{color:var(--text);font-size:13px;font-weight:600}
+.hero-tip{position:absolute;left:0;top:0;z-index:1;display:grid;gap:3px;max-width:270px;padding:10px 14px 11px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);box-shadow:var(--shadow-lg),var(--highlight);color:var(--text-2);font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;scale:.96;transition:opacity 150ms var(--ease),scale 150ms var(--ease)}
+.hero-tip.on{opacity:1;scale:1}
+.hero-tip .tip-head{display:flex;align-items:center;gap:6px;min-width:0}
+.hero-tip .tip-dot{width:8px;height:8px;flex:none;border-radius:var(--pill);box-shadow:inset 0 0 0 1px color-mix(in srgb,#000 18%,transparent)}
+.hero-tip .tip-code{color:var(--text-2);font-size:12px;font-weight:600;letter-spacing:-.01em}
+.hero-tip .tip-tag{margin-left:auto;padding:1px 7px;border-radius:var(--pill);font-size:12px;font-weight:600;line-height:1.35;white-space:nowrap}
+.hero-tip .tip-tag.is-now{background:var(--accent-soft);color:var(--text)}
+:root[data-theme=dark] .hero-tip .tip-tag.is-now{color:var(--accent)}
+.hero-tip .tip-tag.is-danger{background:var(--danger-soft);color:var(--danger-text)}
+.hero-tip b{color:var(--text);font-size:13.5px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
+.hero-tip .tip-meta{color:var(--text-3);font-size:12px;line-height:1.35}
 /* The first screen is a poster. The title shouts from the top left at poster size, on the sheet's own left edge; the
    week stands right of its short second line and under its long first one; the facts and the one action sit at the
    foot, just above the sheet's edge. */
-.hero-copy{position:absolute;left:var(--gutter);top:calc(var(--bar) + 5svh);bottom:calc(13svh + 36px);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
+.hero-copy{position:absolute;left:var(--gutter);top:calc(var(--bar-safe) + 5svh);bottom:calc(13svh + 36px);display:flex;flex-direction:column;align-items:flex-start;pointer-events:none}
 /* The negative margin pulls the capital's side bearing back onto the sub's and CTA's edge; the auto margin sends
    those two to the foot. The size also yields to a short window, so they never slide under the sheet. */
 .hero-title{margin:0 0 auto -.05em;font-size:clamp(64px,min(11.6vw,21svh),190px);font-weight:350;line-height:.86;letter-spacing:-.045em}
@@ -263,23 +278,42 @@ select option{background:var(--surface);color:var(--text)}
 .hero-title .line>span{display:inline-block;transform-origin:50% 100%;animation:line-in .9s .1s var(--ease) both}
 .hero-title .line+.line>span{animation-delay:.19s}
 .hero-title em{font-style:normal;color:var(--accent)}
+@media (prefers-reduced-motion:no-preference){
+ .hero-title em{display:inline-block;transform-origin:50% 82%;animation:dot-drop 760ms 520ms var(--spring) both}
+ @keyframes dot-drop{
+  0%{transform:translateY(-1.05em) scale(.86,1.18);opacity:0}
+  28%{transform:translateY(.03em) scale(1.2,.76);opacity:1}
+  52%{transform:translateY(-.14em) scale(.94,1.08)}
+  74%{transform:translateY(.01em) scale(1.04,.97)}
+  100%{transform:translateY(0) scale(1,1);opacity:1}
+ }
+}
 .hero-sub{max-width:40ch;margin:22px 0 0;text-wrap:pretty;color:var(--text);font-size:clamp(17px,1.4vw,20px);line-height:1.5;animation:fade-up .6s .3s var(--ease) both}
-/* The next-class card (paintCard() in app.js): what is on or what comes next, the minutes as the big number, a 4px bar
+/* The next-class card (paintCard() in app.js): what is on or what comes next, the minutes as the big number, a 3px bar
    under it. Flat on its own tone, no border or shadow. */
-.next-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:18px 20px;width:470px;max-width:100%;margin-top:20px;padding:24px;border-radius:24px;background:var(--surface);animation:fade-up .6s .34s var(--ease) both}
-:root[data-theme=dark] .next-card{background:var(--surface-2)}
+.next-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:18px 20px;width:470px;max-width:100%;margin-top:26px;padding:24px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent);border-radius:24px;background:var(--surface);box-shadow:inset 0 1px 0 #fff;animation:fade-up .6s .34s var(--ease) both}
+:root[data-theme=dark] .next-card{background:var(--surface-2);border-color:color-mix(in srgb,var(--text) 9%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent)}
 .nc-text{display:grid;gap:6px;min-width:0}
 .nc-label{color:var(--text-2);font-size:13px;font-weight:600;line-height:1.3}
-.nc-name{font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.nc-dot{display:none;position:relative;flex:none;width:7px;height:7px;border-radius:var(--pill);background:var(--accent)}
+.next-card[data-kind=now] .nc-label{display:inline-flex;align-items:center;gap:7px}
+.next-card[data-kind=now] .nc-dot{display:inline-block}
+.nc-dot::after{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--accent);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+ .next-card[data-kind=now] .nc-dot::after{animation:live-beacon 1.9s var(--ease) infinite}
+}
+@keyframes live-beacon{0%{transform:scale(1);opacity:.65}75%,100%{transform:scale(2.8);opacity:0}}
+.nc-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
 .nc-meta{color:var(--text-2);font-size:14px;line-height:1.4}
-.nc-num{font-size:52px;font-weight:300;line-height:1;letter-spacing:-.045em;text-align:right}
+.nc-num{align-self:center;font-size:52px;font-weight:300;line-height:1;letter-spacing:-.045em;text-align:right}
 .nc-num em{font-style:normal;color:var(--accent)}
-.nc-track{grid-column:1/-1;height:4px;border-radius:var(--pill);background:var(--surface-3)}
+.nc-track{grid-column:1/-1;height:3px;border-radius:var(--pill);background:var(--surface-3)}
 .nc-track[hidden]{display:none}
-.nc-track i{display:block;width:calc(var(--p) * 100%);height:100%;border-radius:inherit;background:var(--accent)}
+.nc-track i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--accent);transform-origin:left;transform:scaleX(var(--p,0));transition:transform 520ms var(--spring)}
+@starting-style{.nc-track i{transform:scaleX(0)}}
 /* A short window has no room for a three-line name at full size: the card tightens so the button stays above the sheet. */
 @media (min-width:861px) and (max-height:940px){
- .next-card{gap:12px 14px;margin-top:14px;padding:18px 18px}
+ .next-card{gap:12px 14px;margin-top:16px;padding:18px 18px}
  .nc-text{gap:4px}
  .nc-name{font-size:20px;line-height:1.1}
  .nc-num{font-size:42px}
@@ -288,7 +322,8 @@ select option{background:var(--surface);color:var(--text)}
 @media (min-width:861px) and (max-height:800px){
  .hero-copy:has(.next-card) .hero-title{font-size:clamp(64px,min(11.6vw,17svh),190px)}
 }
-.hero-cta{display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding:0 26px;border-radius:var(--pill);background:var(--text);color:var(--sheet);font-size:14px;font-weight:600;text-decoration:none;pointer-events:auto;transition:background-color .18s,transform .16s var(--ease),translate .4s var(--spring);animation:fade-up .6s .38s var(--ease) both}
+.hero-cta{position:relative;overflow:hidden;isolation:isolate;display:inline-flex;align-items:center;min-height:52px;margin-top:28px;padding:0 26px;border-radius:var(--pill);background:var(--text);color:var(--sheet);font-size:14px;font-weight:600;text-decoration:none;pointer-events:auto;transition:background-color 180ms ease,transform 140ms var(--ease);animation:fade-up .6s .38s var(--ease) both}
+.hero-cta .cta-label{position:relative;z-index:1;display:inline-block;pointer-events:none}
 @media (hover:hover) and (pointer:fine){.hero-cta:hover{background:color-mix(in srgb,var(--text) 80%,var(--accent))}}
 .hero-cta:active{transform:scale(.96)}
 @supports (animation-timeline:scroll()){
@@ -298,11 +333,12 @@ select option{background:var(--surface);color:var(--text)}
 }
 
 /* ---------- Planner sheet ---------- */
-main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24px;background:var(--sheet);border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:sheet-in 1.2s .36s var(--ease) backwards}
+main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px max(var(--gutter),env(safe-area-inset-right, 0px)) 72px max(var(--gutter),env(safe-area-inset-left, 0px));background:var(--sheet);border-top:1px solid color-mix(in srgb,#fff 88%,transparent);border-radius:var(--r-sheet) var(--r-sheet) 0 0;animation:sheet-in .65s .18s var(--ease) backwards}
+:root[data-theme=dark] main{border-top-color:color-mix(in srgb,var(--text) 8%,transparent)}
 /* Fill backwards only: a transform left filling on main would trap the fixed course drawer inside it. */
 /* Season: an ink thumb slides under the active label. */
-.season-switch{position:relative;isolation:isolate;display:flex;padding:4px;border-radius:var(--pill);background:var(--fill)}
-.season-switch::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;z-index:-1;width:calc(50% - 4px);border-radius:var(--pill);background:var(--text);transition:transform .5s var(--spring)}
+.season-switch{position:relative;isolation:isolate;display:flex;padding:4px;border-radius:var(--pill);background:var(--fill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent)}
+.season-switch::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;z-index:-1;width:calc(50% - 4px);border-radius:var(--pill);background:var(--text);transition:transform 280ms var(--spring)}
 .season-switch:has([data-season=spring][aria-pressed=true])::before{transform:translateX(100%)}
 .season-switch button{flex:1;min-width:116px;min-height:38px;border:0;border-radius:var(--pill);background:none;box-shadow:none;color:var(--text-3);font-size:13px;font-weight:550;transition:color .2s var(--ease)}
 @media (hover:hover) and (pointer:fine){.season-switch button:hover{background:none;color:var(--text)}}
@@ -312,24 +348,33 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .sync-box button{min-height:44px;padding:10px 20px}
 #refresh:disabled .icon{animation:spin .9s linear infinite}
 #syncMeta{color:var(--text-3);font-size:12.5px}
+.sync-status{margin:-4px 0 12px;font-size:13px;line-height:1.5}
+.sync-status.error{color:var(--danger-text);font-weight:550}
 /* Floats under the header, so it is in view wherever the page is scrolled. */
 /* At the foot of the screen, over the floating rail button wherever that shows (--fab-room). */
-.notice{position:fixed;bottom:calc(max(18px,env(safe-area-inset-bottom)) + var(--fab-room,0px));left:12px;right:12px;z-index:49;display:flex;align-items:center;gap:10px;width:fit-content;max-width:min(720px,calc(100vw - 24px));max-height:60dvh;margin-inline:auto;padding:10px 12px 10px 18px;overflow:auto;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);font-size:13px;line-height:1.55;animation:notice-in .28s var(--ease)}
+.notice{position:fixed;bottom:calc(max(18px,env(safe-area-inset-bottom, 0px)) + var(--fab-room,0px));left:max(12px,env(safe-area-inset-left, 0px));right:max(12px,env(safe-area-inset-right, 0px));z-index:49;display:flex;align-items:center;gap:10px;width:fit-content;max-width:min(720px,calc(100vw - 24px));max-height:60dvh;margin-inline:auto;padding:10px 12px 10px 18px;overflow:auto;overscroll-behavior:contain;border-radius:var(--r-md);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);font-size:13px;line-height:1.55;transition:opacity 250ms var(--ease),transform 250ms var(--ease)}
+@starting-style{.notice{opacity:0;transform:translateY(8px) scale(.98)}}
 .rail-open .notice{--fab-room:0px}
 .notice button{flex-shrink:0}
 .is-loading .notice:not(.error){display:none}
 /* A new version is ready (sw.js already has its files, so the reload is instant): a pill floating under the header. */
-.update-toast{position:fixed;left:50%;top:calc(var(--bar) + 10px);z-index:49;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:5px 5px 5px 18px;border-radius:var(--pill);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);font-size:13.5px;font-weight:550;white-space:nowrap;transform:translateX(-50%);animation:toast-in .28s var(--ease) both}
+.update-toast{position:fixed;left:50%;top:calc(var(--bar-safe) + 10px);z-index:49;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);padding:5px 5px 5px 18px;border-radius:var(--pill);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);font-size:13.5px;font-weight:550;white-space:nowrap;transform:translateX(-50%);transition:opacity 260ms var(--ease),transform 260ms var(--ease)}
+@starting-style{.update-toast{opacity:0;transform:translate(-50%,-10px) scale(.96)}}
 .update-toast[hidden]{display:none}
 .update-toast span{margin-right:6px}
-@keyframes toast-in{from{opacity:0;transform:translate(-50%,-10px) scale(.96)}}
+@media screen and (max-width:440px){
+ .update-toast{width:calc(100vw - 24px);white-space:normal;flex-wrap:wrap;justify-content:space-between;border-radius:var(--r-md);padding:8px 10px 8px 14px}
+ .update-toast button{flex-shrink:0}
+}
 /* After a refresh or an import: what changed against the previous data, collapsed right under the notice. */
 .update-report{margin:0 0 16px;padding:0 18px;border-radius:var(--r-md);background:var(--surface-2);font-size:13px;line-height:1.55;animation:pop-in .25s var(--ease)}
-.update-report summary{display:flex;align-items:center;gap:10px;padding:13px 0;list-style:none;font-weight:600;cursor:pointer}
+.update-report summary{display:flex;align-items:center;gap:10px;padding:13px 0;list-style:none;font-weight:600;cursor:pointer;transition:transform 140ms var(--ease)}
+.update-report summary:active{transform:scale(.98)}
 .update-report summary::-webkit-details-marker{display:none}
-.update-report summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(-45deg);transition:transform .3s var(--ease);flex-shrink:0}
+.update-report summary::before{content:'';width:7px;height:7px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(-45deg);transition:transform 180ms var(--ease);flex-shrink:0}
 .update-report[open] summary::before{transform:rotate(45deg)}
-.update-report[open]>div{animation:fade .2s var(--ease)}
+:is(.update-report[open]>div,.detail-settings[open]>:not(summary),.passed-panel[open]>:not(summary)){transition:opacity 180ms var(--ease),transform 180ms var(--ease)}
+@starting-style{:is(.update-report[open]>div,.detail-settings[open]>:not(summary),.passed-panel[open]>:not(summary)){opacity:0;transform:translateY(-4px)}}
 .update-report h3{margin:14px 0 6px;font-size:13px;font-weight:600}
 .update-report ul{display:grid;gap:6px;margin:0 0 14px;padding:0;list-style:none}
 .update-report li,.update-report p{color:var(--text-2)}
@@ -340,7 +385,8 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 
 /* ---------- Workspace: a slim course rail beside an edge-to-edge week ---------- */
 .workspace{display:grid;grid-template-columns:var(--side) minmax(0,1fr);align-items:start}
-.sidebar{container-type:inline-size;position:sticky;top:calc(var(--bar) + 8px);display:flex;flex-direction:column;min-width:0;max-height:calc(100dvh - var(--bar) - 20px);padding:22px 24px 16px 0}
+.sidebar{container-type:inline-size;position:sticky;top:calc(var(--bar-safe) + 8px);display:flex;flex-direction:column;min-width:0;max-height:calc(100dvh - var(--bar-safe) - 20px);padding:22px 24px 16px 0}
+.sidebar.is-instant{transition-duration:0s!important}
 .skip-link{margin-bottom:10px}
 .skip-link:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;margin:0;padding:0;overflow:hidden;border:0;clip-path:inset(50%)}
 .panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}
@@ -350,32 +396,34 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .search-wrap .icon{position:absolute;left:16px;color:var(--text-3);pointer-events:none}
 .search-wrap input{width:100%;height:44px;padding-left:42px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.filters select{padding:0 10px 0 14px}
+.filters select{padding:0 28px 0 12px;background-position:right 14.5px center,right 10px center}
 @container (max-width:270px){.filters{grid-template-columns:1fr}}
 .subtle{color:var(--text-3);font-size:13px;line-height:1.55}
 .list-help{margin:12px 4px 8px}
 .fill-rail{justify-content:flex-start;width:100%;margin-top:8px}
 .fill-week{margin-top:12px}
 /* The last 28px fade out, so a row cut by the edge reads as more below; the bottom padding lets the last row scroll clear of it. */
-.course-list{flex:1;min-height:120px;margin:0;padding:0 2px 28px 0;overflow:auto;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}
+.course-list{flex:1;min-height:120px;margin:0;padding:0 2px 28px 0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),#0000);mask-image:linear-gradient(#000 calc(100% - 28px),#0000)}
 /* Rows part by space; a chosen row takes a wash of its course colour, so the list shows the week at a glance. */
 .course{position:relative;display:grid;grid-template-columns:12px minmax(0,1fr) 32px;column-gap:12px;align-items:start;margin-bottom:2px;padding:12px 8px 12px 10px;border-radius:var(--r-md);transition:background-color .2s var(--ease)}
 @media (hover:hover) and (pointer:fine){.course:hover{background:var(--fill)}}
-.course.selected{background:color-mix(in srgb,var(--course-color) 16%,transparent)}
-.course-title,.checks li,.legend-item span,.dialog-head h2,.meeting-option span,.meeting-option small,.dialog-meta{overflow-wrap:anywhere}
+.course.selected{background:color-mix(in srgb,var(--course-color) 16%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+:root[data-theme=dark] .course.selected{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.course.is-linked{background:color-mix(in srgb,var(--course-color) 22%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--course-color) 60%,transparent)}
+.course-title,.checks li,.legend-item span,.dialog-head h2,.meeting-option span,.meeting-option small,.dialog-meta,.nc-name,.nc-meta,.nc-label,.update-report li,.update-report p,.notice,.inline-note{overflow-wrap:anywhere}
 .dialog-head>div{min-width:0}
 .course.selected .course-title{font-weight:650}
-.course.just{animation:row-flash .4s var(--ease)}
+.course.just{animation:row-flash 260ms var(--ease)}
 /* State swatch: fill = selected, ring = hidden meetings, green = passed, amber dashes = review. */
-.link-mark{width:12px;height:12px;margin-top:4px;border:1.5px solid var(--line-strong);border-radius:var(--pill);transition:background-color .25s,border-color .25s,transform .35s var(--ease)}
+.link-mark{width:12px;height:12px;margin-top:4px;border:1.5px solid var(--field-line);border-radius:var(--pill);transition:background-color 200ms var(--ease),border-color 200ms var(--ease),transform 220ms var(--ease)}
 .selected .link-mark{background:var(--course-color);border-color:var(--course-color)}
 .gapped .link-mark{background:transparent;border:3px solid var(--course-color)}
 .review .link-mark{background:var(--warning-soft);border:1.5px dashed var(--warning)}
 /* A selected course whose lab is not in the program: a dashed ring, the same dash as the pill on its blocks. */
 .lab-missing:not(.review,.passed,.gapped) .link-mark{background:transparent;border:2px dashed var(--course-color)}
 .passed .link-mark{background:var(--success);border-color:var(--success)}
-.course.just .link-mark{animation:pop .5s var(--ease)}
-.course-title{display:block;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;font-size:14px;font-weight:600;line-height:1.35;white-space:normal}
+.course.just .link-mark{animation:pop 260ms var(--ease)}
+.course-title{display:block;min-height:24px;margin-block:-2px;padding:2px 0;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;font-size:14px;font-weight:600;line-height:1.35;white-space:normal}
 @media (hover:hover) and (pointer:fine){.course-title:hover{background:none;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}}
 .course-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:3px;color:var(--text-2);font-size:12.5px}
 .course-meta:empty{display:none}
@@ -384,10 +432,10 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .selected .credit-tag{background:var(--text);color:var(--sheet)}
 .tag,.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--pill);background:var(--surface-3);color:var(--text-2);font-size:12px;font-weight:600;line-height:1.5}
 .tag .icon,.badge .icon{width:12px;height:12px;stroke-width:2.4}
-.tag:has(use[href="#i-check"]){background:var(--success-soft);color:var(--success)}
+.tag:has(use[href="#i-check"]){background:var(--success-soft);color:var(--success-text)}
 .tag.warn{background:var(--warning-soft);color:color-mix(in srgb,var(--warning) 80%,var(--text))}
 .course-add{position:relative;width:32px;min-height:32px;height:32px;margin-top:-7px;padding:0;color:var(--text-2);background:var(--fill)}
-.tag-action{position:relative;min-height:0;border:0;box-shadow:none;white-space:normal}
+.tag-action{position:relative;min-height:24px;border:0;box-shadow:none;white-space:normal}
 @media (pointer:coarse){.tag-action::after{content:'';position:absolute;inset:-11px -4px}}
 /* A 44px hit area around the 32px disc, kept inside the list's right edge so it adds no sideways scroll. */
 .course-add::after{content:'';position:absolute;inset:-7px -4px -7px -10px;border-radius:var(--pill)}
@@ -395,18 +443,18 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .course.selected .course-add{background:var(--sheet);color:var(--text)}
 @media (hover:hover) and (pointer:fine){
  .course-add:hover{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
- .course.selected .course-add:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+ .course.selected .course-add:hover{background:var(--danger);border-color:var(--danger);color:var(--on-danger)}
 }
-.course-pass{grid-column:2/-1;display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--text-2);font-size:12px}
+.course-pass{grid-column:2/-1;display:flex;align-items:center;gap:8px;min-height:24px;margin-top:8px;color:var(--text-2);font-size:12px}
 .rail-close{display:none;margin-left:auto}
-.rail-fab{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:46;display:none;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;background:var(--text);color:var(--sheet);box-shadow:var(--shadow-lg);font-size:14px;font-weight:600;translate:-50% 0;transition:opacity .3s,visibility .3s,scale .3s var(--ease),transform .16s var(--ease),background-color .18s}
+.rail-fab{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom, 0px));z-index:46;display:none;gap:10px;min-height:52px;padding:0 22px 0 18px;border:0;background:var(--text);color:var(--sheet);box-shadow:var(--shadow-lg);font-size:14px;font-weight:600;translate:-50% 0;transition:opacity 200ms var(--ease),visibility 0s,scale 200ms var(--ease),transform 140ms var(--ease),background-color 180ms ease}
 @media (hover:hover) and (pointer:fine){.rail-fab:hover{background:color-mix(in srgb,var(--text) 80%,var(--accent))}}
 .rail-fab .icon{width:18px;height:18px;stroke-width:2.2}
 .rail-fab-count{min-width:24px;padding:2px 8px;border-radius:var(--pill);background:var(--accent);color:var(--on-accent);font-size:12px;text-align:center}
-.rail-open .rail-fab{opacity:0;visibility:hidden;scale:.9}
+.rail-open .rail-fab{opacity:0;visibility:hidden;scale:.9;transition:opacity 160ms var(--ease),visibility 0s 160ms,scale 160ms var(--ease)}
 /* The floating button waits for the planner: it rises in as the sheet docks under the header. */
 @supports (animation-timeline:scroll()){
- .rail-fab{animation:fab-in linear both;animation-timeline:scroll(root);animation-range:calc(var(--dock) - var(--bar) - 260px) calc(var(--dock) - var(--bar) - 120px)}
+ .rail-fab{animation:fab-in linear both;animation-timeline:scroll(root);animation-range:calc(var(--dock) - var(--bar-safe) - 260px) calc(var(--dock) - var(--bar-safe) - 120px)}
  @keyframes fab-in{from{opacity:0;visibility:hidden;translate:-50% 28px}}
 }
 @supports not (animation-timeline:scroll()){html:not(.scroll-docked) .rail-fab{opacity:0;visibility:hidden;translate:-50% 28px}}
@@ -418,8 +466,8 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .schedule-panel{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;padding-left:32px}
 .sheet-main{min-width:0}
 .schedule-panel.notes-aside{grid-template-columns:minmax(0,1fr) 320px}
-.schedule-top{display:grid;gap:18px;padding:22px 0 22px}
-.schedule-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.schedule-top{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:22px 0 22px}
+.schedule-heading{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
 /* The season switch sits with the week it changes, at the far end of the heading. */
 .schedule-heading .season-switch{margin-left:auto}
 .schedule-top h2{font-size:20px;font-weight:600;letter-spacing:-.025em}
@@ -430,23 +478,24 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .stats>:first-child{padding-left:0}
 @media (hover:hover) and (pointer:fine){.stats>button:hover{background:none}.stats>button:hover .tb-label{text-decoration:underline;text-underline-offset:3px}}
 .stats.is-empty b{color:var(--text-3)}
-.check-jump{justify-self:start;gap:6px;padding:8px 16px}
+.check-jump{justify-self:start;flex-wrap:wrap;max-width:100%;gap:4px 6px;padding:8px 16px;white-space:normal;text-align:left}
 .check-jump .icon{width:16px;height:16px}
 .notes-aside .check-jump{display:none}
 .tb-label{color:var(--text-3);font-size:14px;font-weight:500}
-.stats b{font-size:clamp(44px,5.8vw,92px);font-weight:300;line-height:1.2;letter-spacing:-.045em}
+.stats b{font-size:clamp(32px,4.4vw,92px);font-weight:300;line-height:1.2;letter-spacing:-.045em}
 .stats b.has-conflict,.stats>:has(.has-conflict) .tb-label{color:var(--danger)}
-/* Wide layouts: a 6px bar under each number on a quiet track, its width the value set by app.js (--lvl, .35 to 1; an
-   empty stat shows the track alone). The overlaps bar turns danger. */
+.stats>button:has(.has-conflict) .tb-label{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+/* Wide layouts: a 2.5px precision bar under each number on a quiet track, its scaleX the value set by app.js (--lvl, .35 to 1; an
+   empty stat shows the track alone). The overlaps bar turns danger with a soft glow. */
 @media (min-width:861px){
- .stats b{position:relative;margin-bottom:6px;padding-bottom:14px}
- .stats b::before,.stats b::after{content:'';position:absolute;left:0;bottom:0;height:6px;border-radius:var(--pill)}
- .stats b::before{right:0;background:var(--fill-2)}
- .stats b::after{width:calc(var(--lvl,.35) * 100%);background:var(--text);transition:width .6s var(--ease)}
- .stats>.is-zero b::after{width:0}
- .stats b.has-conflict::after{background:var(--danger)}
+ .stats b{position:relative;margin-bottom:6px;padding-bottom:13px}
+ .stats b::before,:root:not(.is-loading) .stats b::after{content:'';position:absolute;left:0;bottom:0;height:2.5px;border-radius:var(--pill)}
+ .stats b::before{right:0;background:var(--fill)}
+ :root:not(.is-loading) .stats b::after{right:0;background:var(--text);transform-origin:left;transform:scaleX(var(--lvl,.35));transition:transform 440ms var(--spring),background-color 280ms var(--ease)}
+ :root:not(.is-loading) .stats>.is-zero b::after{transform:scaleX(0)}
+ :root:not(.is-loading) .stats b.has-conflict::after{background:var(--danger)}
  .is-loading .stats b{margin-bottom:0;padding-bottom:0}
- .is-loading .stats b::before,.is-loading .stats b::after{content:none}
+ .is-loading .stats b::before{content:none}
 }
 /* Odometer: each digit is a 0-9 column clipped to one line. Its top and bottom .2em fade out, clear of a resting
    digit's ink (.225em to .975em), so digits rolling past dim at the edges like a drum instead of being sliced. */
@@ -457,7 +506,7 @@ main{position:relative;z-index:1;margin:-13svh 0 0;padding:26px var(--gutter) 24
 .digit>span::before{content:'\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0';white-space:pre}
 .tb-note{display:block;margin-top:2px;color:var(--text-3);font-size:12.5px}
 .inline-note{margin:-6px 0 4px;color:var(--text-3);font-size:12px;line-height:1.5}
-.calendar-scroll{overflow-x:auto}
+.calendar-scroll{overflow-x:auto;overscroll-behavior-x:contain}
 /* The scroll morph hands the week over in two layers (week3d.js setTarget): grid chrome first, blocks last. */
 #calendarWrap{--chrome:1;--blocks:1}
 .calendar .day-head,.calendar .time-axis,.calendar .hour-rule{opacity:var(--chrome)}
@@ -473,9 +522,22 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .rail-open .empty-state:not(.unfolding){opacity:1!important}
 /* Five equal day columns whatever they hold; parallel lessons share their day instead of widening it. */
 .calendar{display:grid;grid-template-columns:54px repeat(5,minmax(0,1fr));padding:0 2px 18px 0}
-.day-head{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;height:66px;padding:0 12px;text-align:center;border-bottom:1px solid var(--line);background:var(--sheet)}
+.time-head{grid-column:1;grid-row:1}
+.time-axis{grid-column:1;grid-row:2}
+.day-group{display:contents}
+.day-group[data-day-col="0"]>.day-head{grid-column:2;grid-row:1}
+.day-group[data-day-col="0"]>.day-column{grid-column:2;grid-row:2}
+.day-group[data-day-col="1"]>.day-head{grid-column:3;grid-row:1}
+.day-group[data-day-col="1"]>.day-column{grid-column:3;grid-row:2}
+.day-group[data-day-col="2"]>.day-head{grid-column:4;grid-row:1}
+.day-group[data-day-col="2"]>.day-column{grid-column:4;grid-row:2}
+.day-group[data-day-col="3"]>.day-head{grid-column:5;grid-row:1}
+.day-group[data-day-col="3"]>.day-column{grid-column:5;grid-row:2}
+.day-group[data-day-col="4"]>.day-head{grid-column:6;grid-row:1}
+.day-group[data-day-col="4"]>.day-column{grid-column:6;grid-row:2}
+.day-head{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:66px;height:auto;padding:0 12px;text-align:center;border-bottom:1px solid var(--line);background:var(--sheet)}
 .day-head b{font-size:14.5px;font-weight:500;letter-spacing:-.01em}
-.day-head small{max-width:100%;min-height:2.7em;max-height:2.7em;overflow:hidden;color:var(--text-3);font-size:12px;line-height:1.35}
+.day-head small{max-width:100%;min-height:2.7em;color:var(--text-3);font-size:12px;line-height:1.35}
 .day-head .today-word{display:block;color:var(--text-2);font-weight:600}
 .day-head.today b{padding:1px 10px;border-radius:var(--pill);background:var(--accent);color:var(--on-accent)}
 @media (min-width:861px){.day-head.today small{color:var(--text-2)}}
@@ -484,7 +546,9 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .time-axis{color:var(--text-3);font-size:12px;font-weight:400}
 .time-axis,.day-column{height:calc(var(--hours)*var(--hour))}
 .day-column{position:relative;border-left:1px solid var(--line)}
-.time-tick{position:absolute;width:100%;padding-right:10px;text-align:right;transform:translateY(-50%)}
+.day-column.today{background:color-mix(in srgb,var(--accent) 3.5%,transparent)}
+:root[data-theme=dark] .day-column.today{background:color-mix(in srgb,var(--accent) 4.5%,transparent)}
+.time-tick{position:absolute;width:100%;padding-right:10px;text-align:right;transform:translateY(-50%);transition:opacity 120ms var(--ease)}
 .time-tick:first-child{transform:translateY(3px)}
 .hour-rule{position:absolute;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--line) 38%,transparent);pointer-events:none}
 /* Every other hour is a step of tone, not a line. */
@@ -492,28 +556,31 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .now-line{position:absolute;left:0;right:0;height:2px;margin-top:-1px;pointer-events:none}
 .now-line::after{content:'';position:absolute;inset:0;background:var(--accent);transform-origin:left}
 /* The line runs behind the blocks, but its dot stands in the 7px gutter the blocks leave on today's column edge (3px margin each side of the 1px rule), above the axis and the blocks, so the time stays readable under a lesson that spans the column. */
-.now-line::before{content:'';position:absolute;left:-4px;top:50%;z-index:5;width:7px;height:7px;border-radius:var(--pill);background:var(--accent);transform:translateY(-50%)}
+.now-line::before{content:'';position:absolute;left:-4px;top:50%;z-index:5;width:7px;height:7px;border-radius:var(--pill);background:var(--accent);box-shadow:0 0 0 2px var(--sheet);transform:translateY(-50%)}
 .hour-rule:first-child{border-color:transparent}
 
 /* Event blocks: a flat field of the full course colour, ink or white text picked for contrast in app.js; the 3D tile
    is the object, the block is its print. Themes and states set these variables, never the background or box-shadow
    shorthands, so the review hatch and the conflict band survive dark mode. */
 .meeting{
- --block-fill:var(--event-color);--block-inset:0 0 #0000;
+ --block-fill:var(--event-color);--block-bar:0 0 #0000;--block-inset:0 0 #0000;--block-sheen:none;
  position:absolute;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;min-width:0;min-height:0;padding:0;container-type:inline-size;
- border:0;border-radius:var(--r-block);background:var(--block-fill);color:var(--event-on,var(--text));box-shadow:var(--block-inset);
+ border:0;border-radius:var(--r-block);background-color:var(--block-fill);background-image:var(--block-sheen);color:var(--event-on,var(--text));box-shadow:var(--block-inset),var(--block-bar);
  font-size:12px;font-weight:400;line-height:1.35;text-align:left;white-space:normal;
- transition:transform 160ms var(--ease),box-shadow .25s var(--ease),outline-offset .25s var(--ease)}
-/* The floating shadow a block lands from (stampIn in app.js). It lives on its own layer and only its opacity animates,
-   so the landing stays on the compositor; an outer shadow paints outside the box, so it never covers the text. */
-.meeting::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none}
-:root[data-theme=dark] .meeting{color:var(--event-on-dark,var(--event-on));--block-fill:color-mix(in srgb,var(--event-color) 90%,var(--surface))}
+ transition:transform 140ms var(--ease)}
+/* The floating shadow a block lands from (stampIn in app.js) and lifts into on hover. It lives on its own layer and
+   only its opacity animates, so elevation stays on the compositor; an outer shadow never covers the text. */
+.meeting::after{content:'';position:absolute;inset:0;border-radius:inherit;corner-shape:inherit;box-shadow:var(--shadow-md);opacity:0;pointer-events:none;transition:opacity 150ms var(--ease)}
+:root[data-theme=dark] .meeting{color:var(--event-on-dark,var(--event-on));--block-fill:color-mix(in srgb,var(--event-color) var(--event-tint-dark,90%),var(--surface));--block-inset:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07);--block-sheen:linear-gradient(180deg,rgba(255,255,255,.07),transparent 42%,rgba(0,0,0,.08))}
 /* On paper a block is a tinted card in ink with its course colour as a rule down the side, like a printed timetable;
    the tint is strong enough that neighbouring courses still differ in lightness. */
-:root[data-theme=light] .meeting{--block-fill:color-mix(in srgb,var(--event-color) 30%,var(--surface));color:var(--text);box-shadow:inset 4px 0 0 var(--event-color),var(--block-inset)}
+:root[data-theme=light] .meeting{--block-fill:color-mix(in srgb,var(--event-color) var(--event-tint-light,30%),var(--surface));--block-bar:inset 4px 0 0 var(--event-color);--block-inset:inset 0 0 0 1px color-mix(in srgb,var(--event-color) 28%,transparent),inset 0 1px 0 rgba(255,255,255,.65);color:var(--text)}
 @container (width>112px){:root[data-theme=light] .meeting .meeting-content{padding-left:13px}}
 :root[data-theme=light] .meeting .event-time>span:not(.event-state),:root[data-theme=light] .meeting .event-code{opacity:1;color:var(--text-2)}
-@media (hover:hover) and (pointer:fine){.meeting:hover{background-color:var(--block-fill);z-index:3;box-shadow:var(--shadow-md),var(--block-inset)}}
+@media (hover:hover) and (pointer:fine){
+ .meeting:hover{background-color:var(--block-fill);z-index:3}
+ .meeting:hover::after{opacity:1}
+}
 .meeting:active:not(:disabled){transform:scale(.985)}
 .meeting-content{display:flex;flex-direction:column;flex-grow:1;flex-shrink:0;width:100%;padding:10px;overflow:hidden}
 .meeting-content>*{flex-shrink:0;overflow-wrap:anywhere}
@@ -534,7 +601,7 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .meeting .event-teacher{font-size:12px;line-height:1.4}
 /* "Χωρίς εργαστήριο": a dashed outline pill at the block's foot, in the block's own text colour. */
 .lab-foot{margin-top:auto;padding-top:8px}
-.lab-pill{display:inline-block;max-width:100%;padding:1px 9px;border:1.5px dashed color-mix(in srgb,currentColor 62%,transparent);border-radius:var(--pill);font-size:12px;font-weight:500;line-height:1.4;white-space:nowrap}
+.lab-pill{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;padding:1px 9px;border:1.5px dashed color-mix(in srgb,currentColor 62%,transparent);border-radius:var(--pill);font-size:12px;font-weight:500;line-height:1.4;white-space:nowrap}
 .meeting:is([data-duration="30"],[data-duration="45"],[data-duration="60"]) .event-teacher{display:none}
 .meeting:is([data-duration="15"],[data-duration="30"],[data-duration="45"]) .event-room{display:none}
 /* Parallel lessons get narrow lanes: start time and the name, set compact (app.js puts soft hyphens at Greek syllables).
@@ -544,12 +611,12 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
  .meeting-content{padding:8px 6px}
  .meeting .event-end,.meeting .event-room,.meeting .event-teacher{display:none}
  .meeting .event-time .icon{width:12px;height:12px}
- .meeting .event-time,.meeting .event-code{overflow:hidden;white-space:nowrap;overflow-wrap:normal}
+ .meeting .event-time,.meeting .event-code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
  /* The word goes, the dot stays. */
  .meeting .event-state{gap:0;font-size:0}
  .meeting:is(.is-now,.is-next) .event-time{flex-wrap:nowrap}
- .meeting .full-title{font-size:12px;line-height:1.2;letter-spacing:-.015em}
- .meeting .event-code{display:block;font-size:12px;font-weight:400;letter-spacing:-.01em}
+ .meeting .full-title{font-size:12px;line-height:1.2;letter-spacing:0}
+ .meeting .event-code{display:block;font-size:12px;font-weight:400;letter-spacing:0}
  .meeting:is([data-duration="30"],[data-duration="45"],[data-duration="60"]) .full-title{display:none}
  }
 /* The words need a 148px block: below that the dashed outline stays as a small ring (the block's label and tooltip
@@ -569,7 +636,7 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
  .meeting-content{padding:7px 4px}
  .meeting:not(.conflict):not(.is-now):not(.is-next) .event-time{display:none}
  .meeting:is(.conflict,.is-now,.is-next) .event-time>span:not(.event-state){display:none}
- .meeting .event-code{font-size:11px;letter-spacing:-.02em}}
+ .meeting .event-code{font-size:11px;letter-spacing:0}}
 /* Four or more parallel lessons: the shared ECE prefix goes, the course number stays (full name in tooltip and dialog). */
 @container (max-width:50px){
  .meeting-content{padding:6px 3px}
@@ -582,35 +649,41 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 @container (60px<width<=112px){.meeting.review .meeting-content{padding-right:12px}}
 }
 /* Review: dashed amber outline and a hatched strip down the right edge, clear of the text. Conflict: a red outline and a warning icon. */
-/* Rings sit inside the block (negative offset) so neighbouring lanes never collide; a light inner band separates red from the fill. */
-.meeting.review{outline:2px dashed var(--warning);outline-offset:-2px;background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,currentColor 28%,transparent) 3px 5px);background-size:10px 100%;background-position:right top;background-repeat:no-repeat}
-.meeting.conflict{z-index:2;outline:2px solid var(--danger);outline-offset:1px}
+/* Review, highlight and conflict rings sit inside so packed lanes never collide with neighbouring borders. */
+.meeting.review{outline:2px dashed var(--warning);outline-offset:-2px;background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,currentColor 28%,transparent) 3px 5px),var(--block-sheen);background-size:10px 100%,100% 100%;background-position:right top,0 0;background-repeat:no-repeat,no-repeat}
+:root[data-theme=dark] .meeting.review{outline-color:var(--event-on-dark,var(--event-on))}
+.meeting.conflict{z-index:2;--block-inset:inset 0 0 0 2px var(--danger)}
+.meeting.conflict:not(.review){outline:none}
+.meeting.review.conflict{outline:2px dashed var(--warning);outline-offset:-4px}
+:root[data-theme=dark] .meeting.conflict{--block-inset:inset 0 0 0 2px var(--danger)}
+:root[data-theme=light] .meeting.conflict{--block-inset:inset 0 0 0 2px var(--danger)}
 .meeting.course-highlight{z-index:3;outline:3px solid var(--text);outline-offset:-3px}
-.meeting.trace{z-index:3;outline:3px solid var(--danger);outline-offset:-3px;animation:trace .2s var(--ease) 2 alternate}
-@keyframes trace{to{outline-offset:-6px}}
+.meeting.trace{z-index:3;outline:3px solid var(--danger);outline-offset:-3px;animation:trace-pulse 280ms var(--ease-in-out)}
+@keyframes trace-pulse{0%,100%{scale:1}50%{scale:.982}}
 /* Keyboard focus sits above neighbouring lanes. A block with a state ring keeps it and takes the focus ring outside as a shadow. */
 .meeting:focus-visible{z-index:3}
 .meeting:focus-visible:not(.review,.conflict,.course-highlight,.trace){outline:2px solid var(--text);outline-offset:2px}
-.meeting:is(.review,.conflict,.course-highlight,.trace):focus-visible{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--text),var(--block-inset)}
+.meeting:is(.review,.conflict,.course-highlight,.trace):focus-visible{box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--text),var(--block-inset),var(--block-bar)}
 
-.empty-state{display:grid;justify-items:center;align-content:center;gap:8px;min-height:420px;margin:0 0 20px;padding:40px;border:0;border-radius:var(--r-lg);text-align:center;background:var(--surface-2)}
+.empty-state{display:grid;justify-items:center;align-content:center;gap:8px;min-height:420px;margin:0 0 20px;padding:40px;border:1px solid color-mix(in srgb,var(--text) 6%,transparent);border-radius:var(--r-lg);text-align:center;background:var(--surface-2)}
 .empty-icon{display:grid;grid-template-columns:repeat(5,16px);align-items:start;gap:4px;height:64px;margin-bottom:10px;padding:12px 14px;border-radius:var(--r-md);background:var(--surface)}
 .empty-icon i{display:block;border-radius:3px;background:var(--text);animation:block-in .6s var(--ease) both}
 /* A tiny week: five day columns, one block placed in each. */
 .empty-icon i:nth-child(1){height:16px;margin-top:4px;background:var(--surface-3)}
-.empty-icon i:nth-child(2){height:24px;background:var(--accent);animation-delay:.06s}
-.empty-icon i:nth-child(3){height:14px;margin-top:22px;background:var(--line-strong);animation-delay:.12s}
-.empty-icon i:nth-child(4){height:20px;margin-top:10px;animation-delay:.18s}
-.empty-icon i:nth-child(5){height:14px;margin-top:18px;background:var(--surface-3);animation-delay:.24s}
+.empty-icon i:nth-child(2){height:24px;background:var(--accent);animation-delay:45ms}
+.empty-icon i:nth-child(3){height:14px;margin-top:22px;background:var(--line-strong);animation-delay:85ms}
+.empty-icon i:nth-child(4){height:20px;margin-top:10px;animation-delay:115ms}
+.empty-icon i:nth-child(5){height:14px;margin-top:18px;background:var(--surface-3);animation-delay:140ms}
 .empty-state h3{font-size:22px;font-weight:600;letter-spacing:-.025em}
 .empty-state p{margin:0;color:var(--text);font-size:14px}
 .help-phone,.meeting .event-clash{display:none}
 
 .legend-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:22px 0 24px;font-size:13px;color:var(--text-2)}
-.legend-bar select{height:34px;padding:0 14px;font-size:12.5px}
+.legend-bar select{height:34px;padding:0 30px 0 14px;background-color:var(--surface-2);font-size:12.5px}
 .legend{display:flex;flex-wrap:wrap;gap:6px;width:100%;font-size:12.5px}
-.legend-item{position:relative;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:var(--pill);background:var(--surface-2)}
-.legend-item .color-swatch{display:inline-block;width:18px;height:18px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px #0e0e0e1f;flex-shrink:0}
+.legend-item{position:relative;display:flex;align-items:center;gap:7px;padding:4px 12px 4px 4px;border-radius:var(--pill);background:var(--surface-2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 7%,transparent);transition:transform 140ms var(--ease)}
+.legend-item:active{transform:scale(.97)}
+.legend-item .color-swatch{display:inline-block;width:18px;height:18px;border-radius:var(--pill);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 18%,transparent);flex-shrink:0}
 .legend-item input{position:absolute;left:4px;top:4px;width:18px;height:18px;opacity:0}
 .legend-name{display:none}
 .legend-item:focus-within{outline:2px solid var(--text);outline-offset:1px}
@@ -619,23 +692,26 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .legend-conflict{border:2px solid var(--danger);background:var(--danger-soft)}
 
 /* Checks: semantic callouts. */
-.checks{padding:0 20px 8px;border-radius:var(--r-lg);background:var(--surface-2)}
+.checks{padding:0 20px 8px;border:1px solid color-mix(in srgb,var(--text) 7%,transparent);border-radius:var(--r-lg);background:var(--surface-2)}
 /* Wide desktop: the checks sit beside the week as a sticky margin note, mirroring the rail; always open, so no toggle. */
-.notes-aside .checks{align-self:start;position:sticky;top:calc(var(--bar) + 8px);max-height:calc(100dvh - var(--bar) - 20px);overflow-y:auto;overscroll-behavior:contain;margin-left:28px;padding:0 20px 18px}
+.notes-aside .checks{align-self:start;position:sticky;top:calc(var(--bar-safe) + 8px);max-height:calc(100dvh - var(--bar-safe) - 20px);overflow-y:auto;overscroll-behavior:contain;margin-left:28px;padding:0 20px 18px}
 .notes-aside .checks summary{padding-top:22px;pointer-events:none}
+.notes-aside .checks summary:active{transform:none}
 .notes-aside .checks summary::before{display:none}
-.checks summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:18px 0;list-style:none;font-size:15px;font-weight:600}
+.checks summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:18px 0;list-style:none;font-size:15px;font-weight:600;transition:transform 140ms var(--ease)}
+.checks summary:active,.detail-settings summary:active,.passed-panel summary:active{transform:scale(.98)}
 .checks summary::-webkit-details-marker{display:none}
-.checks summary::before,.detail-settings summary::before,.passed-panel summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(-45deg);transition:transform .3s var(--ease);flex-shrink:0}
+.checks summary::before,.detail-settings summary::before,.passed-panel summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--text-3);border-bottom:2px solid var(--text-3);transform:rotate(-45deg);transition:transform 180ms var(--ease);flex-shrink:0}
 .checks[open] summary::before,.detail-settings[open] summary::before,.passed-panel[open] summary::before{transform:rotate(45deg)}
-.detail-settings summary,.passed-panel summary{display:flex;align-items:center;gap:8px;list-style:none}
+.detail-settings summary,.passed-panel summary{display:flex;align-items:center;gap:8px;list-style:none;transition:transform 140ms var(--ease)}
 .detail-settings summary::-webkit-details-marker,.passed-panel summary::-webkit-details-marker{display:none}
 .checks summary>span:first-child{margin-right:auto}
+.checks summary .badge{white-space:normal;flex-wrap:wrap;max-width:100%}
 .badge{white-space:nowrap}
-.badge[data-tone=success]{background:var(--success-soft);color:var(--success)}
+.badge[data-tone=success]{background:var(--success-soft);color:var(--success-text)}
 .badge[data-tone=warning]{background:var(--warning-soft);color:var(--warning)}
 .badge[data-tone=danger]{background:var(--danger-soft);color:var(--danger-text)}
-.sev-danger,.sev-warning{display:inline-flex;align-items:center;gap:4px}
+.sev-danger,.sev-warning{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .sev-danger{color:var(--danger-text)}
 .sev-warning{color:color-mix(in srgb,var(--warning) 80%,var(--text))}
 .checks p{max-width:75ch;margin:0 0 12px;font-size:13.5px}
@@ -650,17 +726,18 @@ body:has(#calendarWrap:focus-within) .hero-stage{visibility:hidden}
 .checks li .icon{position:absolute;left:11px;top:12px;width:15px;height:15px;color:var(--danger)}
 
 /* The page closes where it began, in the studio: a black field from edge to edge, in both themes, with light type. */
-footer{--text:#f2f2f2;--text-2:#bdbdbd;--text-3:#a3a3a3;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin:72px calc(-1 * var(--gutter)) -24px;padding:var(--gutter) var(--gutter) 28px;background:var(--close);color:var(--text-3);font-size:13px}
+footer{--text:#f2f2f2;--text-2:#bdbdbd;--text-3:#a3a3a3;position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 24px;margin:0;padding:var(--gutter) max(var(--gutter),env(safe-area-inset-right, 0px)) 28px max(var(--gutter),env(safe-area-inset-left, 0px));background:var(--close);color:var(--text-3);font-size:13px}
+footer .link-button,.no-results .link-button,.check-actions .link-button{display:inline-flex;align-items:center;min-height:24px}
 footer>span:first-of-type{font-weight:600;color:var(--text)}
 /* On it the title is built from the week's own tiles: each letter is cut out of a block in one of the week's colours,
    Monday to Friday, as tall as that lesson is long (app.js deals both; plain grey steps until it has). The full stop
    keeps the accent. */
-.sign-off{flex-basis:100%;display:flex;align-items:flex-end;gap:4px;height:clamp(140px,34svh,340px);margin:0 0 44px;overflow:visible;clip-path:inset(-40px 0 0 0);font-size:min(6.2vw,130px);font-weight:800;line-height:1;user-select:none}
-.sign-off b{flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0;height:calc(var(--h,.8) * 100%);padding-bottom:.34em;border-radius:var(--r-block);background:var(--c,#3d3d3d);color:var(--close)}
+.sign-off{flex-basis:100%;display:flex;align-items:flex-end;gap:7px;height:clamp(150px,31svh,310px);margin:0 0 44px;padding-top:24px;overflow:visible;clip-path:inset(-96px 0 0 0);font-size:min(6.2vw,130px);font-weight:800;line-height:1;user-select:none;-webkit-user-select:none}
+.sign-off b{flex:1;display:flex;align-items:flex-end;justify-content:center;min-width:0;height:calc(var(--h,.8) * 100%);padding-bottom:.38em;border-radius:var(--r-block);background:linear-gradient(180deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.03) 26%,transparent 55%,rgba(0,0,0,.22) 100%),var(--c,#3d3d3d);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.32),inset 0 -1px 0 rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);color:var(--close);text-shadow:0 1px 0 rgba(255,255,255,.14)}
 .sign-off b:nth-of-type(3n+1){--h:1}.sign-off b:nth-of-type(4n+2){--h:.64}.sign-off b:nth-of-type(5n){--h:.88}
 .sign-off b::before{content:attr(data-l)}
 .sign-off i{flex:.5}
-.sign-off b.stop{--c:var(--accent);--h:.6}
+.sign-off b.stop{--c:var(--accent);--h:.6;background:linear-gradient(180deg,rgba(255,255,255,.24) 0%,rgba(255,255,255,.05) 28%,transparent 58%,rgba(0,0,0,.18) 100%),var(--c);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.14)}
 /* Its blocks come up from under the baseline one after another as the page's end scrolls in, the week dealt one last
    time. */
 @supports (animation-timeline:view()){
@@ -671,9 +748,10 @@ footer>span:first-of-type{font-weight:600;color:var(--text)}
 }
 
 /* ---------- Dialogs ---------- */
-dialog{overscroll-behavior:contain;width:min(720px,calc(100% - 32px));max-height:86dvh;padding:28px;border:1px solid transparent;border-radius:var(--r-sheet);background:var(--surface);color:var(--text);box-shadow:var(--shadow-lg),var(--highlight)}
+dialog{overscroll-behavior:contain;width:min(720px,calc(100% - 32px));max-height:86dvh;padding:28px;border:1px solid color-mix(in srgb,var(--text) 8%,transparent);border-radius:var(--r-sheet);background:var(--surface);color:var(--text);box-shadow:var(--shadow-lg),var(--highlight)}
 dialog::backdrop{background:#0e0e0e73;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-dialog[open]{animation:dialog-in .28s var(--ease)}
+dialog[open]{transition:opacity 260ms var(--ease),transform 260ms var(--ease)}
+@starting-style{dialog[open]{opacity:0;transform:perspective(1100px) translate3d(0,14px,-90px) rotateX(5deg)}}
 dialog[open]::backdrop{animation:fade .2s var(--ease)}
 .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
 .dialog-head h2{font-size:24px;font-weight:600;line-height:1.2;letter-spacing:-.03em}
@@ -687,7 +765,7 @@ dialog[open]::backdrop{animation:fade .2s var(--ease)}
 dialog h3{margin:24px 0 8px;font-size:15px;font-weight:600}
 dialog p,dialog li{max-width:68ch;font-size:14px;line-height:1.65}
 dialog label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:550;color:var(--text-2)}
-dialog .check-label{flex-direction:row;align-items:center;gap:10px;font-weight:500;color:var(--text);line-height:1.5}
+dialog .check-label{flex-direction:row;align-items:center;gap:10px;min-height:24px;font-weight:500;color:var(--text);line-height:1.5}
 dialog .check-label input[type=checkbox]{margin:0}
 dialog summary{cursor:pointer;font-weight:600}
 .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
@@ -699,7 +777,8 @@ dialog summary{cursor:pointer;font-weight:600}
 .source-links small{display:block;margin-top:2px;color:var(--text-3);font-size:12px}
 hr{margin:30px 0 0;border:0}
 .detail-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:0 0 20px}
-.meeting-option{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px!important;margin:4px 0;padding:11px 14px;border-radius:var(--r-md);background:var(--surface-2);font-weight:500!important;color:var(--text)!important;transition:background-color .2s}
+.meeting-option{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:12px!important;margin:4px 0;padding:11px 14px;border-radius:var(--r-md);background:var(--surface-2);font-weight:500!important;color:var(--text)!important;transition:background-color .2s,transform 140ms var(--ease)}
+.meeting-option:active{transform:scale(.985)}
 @media (hover:hover) and (pointer:fine){.meeting-option:hover{background:var(--surface-3)}}
 .meeting-option span{display:block}
 .meeting-option small{display:block;margin-top:2px;color:var(--text-3)}
@@ -728,22 +807,25 @@ hr{margin:30px 0 0;border:0}
 /* ---------- Skeletons shaped like the list and the week ---------- */
 .skeleton-row,.sheet-skeleton{display:none}
 .is-loading .skeleton-row{display:grid;grid-template-columns:12px 1fr;gap:6px 12px;padding:12px 10px}
-.skeleton-row i,.skeleton-row b,.sk-days i,.sk-field b,.hs-field b{display:block;background:linear-gradient(90deg,var(--surface-2) 0%,var(--surface-3) 45%,var(--surface-2) 90%) 0 0/300% 100%;animation:shimmer 1.6s linear infinite}
+.skeleton-row i,.skeleton-row b,.sk-days i,.sk-field b,.hs-field b{display:block}
+.skeleton-row i,.skeleton-row b,.sk-days i,.sk-field b,.hs-field b,.is-loading .stats b{position:relative;overflow:hidden;background:var(--surface-2)}
+.skeleton-row i::after,.skeleton-row b::after,.sk-days i::after,.sk-field b::after,.hs-field b::after,.is-loading .stats b::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,var(--surface-3) 50%,transparent);transform:translateX(-100%);animation:shimmer 1.6s linear infinite}
 .skeleton-row i{grid-row:span 2;width:12px;height:12px;margin-top:3px;border-radius:var(--pill)}
 .skeleton-row b{height:12px;width:82%;border-radius:var(--pill)}
 .skeleton-row b+b{width:46%;height:10px}
 .skeleton-row:nth-child(3n) b:first-of-type{width:64%}
 .skeleton-row:nth-child(4n) b:first-of-type{width:92%}
-.skeleton-row:nth-child(2n) *{animation-delay:.12s}
+.skeleton-row:nth-child(2n) *::after{animation-delay:.12s}
 .is-loading .sheet-skeleton{display:block;margin:0 0 16px}
 .is-loading .empty-state,.is-loading .legend-bar,.is-loading .checks{display:none}
 .is-loading .tb-note{visibility:hidden}
-.is-loading .stats b{width:1.4em;height:1em;margin-top:.1em;border-radius:var(--r-sm);color:transparent;background:linear-gradient(90deg,var(--surface-2) 0%,var(--surface-3) 45%,var(--surface-2) 90%) 0 0/300% 100%;animation:shimmer 1.6s linear infinite}
+.is-loading .stats b{width:1.4em;height:1em;margin-top:.1em;border-radius:var(--r-sm);color:transparent}
 .sk-days{display:grid;grid-template-columns:54px repeat(5,1fr);height:66px;border-bottom:1px solid var(--line)}
 .sk-days i{height:12px;width:48%;margin:27px 12px;border-radius:var(--pill)}
 .sk-days i:first-child{grid-column:2}
 .sk-field{position:relative;height:460px;margin-left:54px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 56px}
-.sk-field b{position:absolute;left:calc((var(--d) - 1) * 20% + 4px);top:var(--t);width:calc(20% - 8px);height:var(--h);border-radius:var(--r-block);animation-delay:calc(var(--d) * 90ms)}
+.sk-field b{position:absolute;left:calc((var(--d) - 1) * 20% + 4px);top:var(--t);width:calc(20% - 8px);height:var(--h);border-radius:var(--r-block)}
+.sk-field b::after{animation-delay:calc((var(--d) - 1) * 45ms)}
 
 /* ---------- Motion ---------- */
 /* Hero: a skeleton of the 3D week in its hero pose until the board is live, then it fades as the board rises in.
@@ -752,10 +834,11 @@ hr{margin:30px 0 0;border:0}
 .has-3d .hero-skeleton{display:grid}
 .hs-board{width:min(90%,calc(63svh * 1.3));aspect-ratio:1.3;padding:8% 3% 4% 10%;border-radius:var(--r-sheet);background:color-mix(in srgb,var(--surface) 72%,transparent);transform:rotateX(55deg) rotateZ(-33deg)}
 .hs-field{position:relative;height:100%}
-.hs-field b{position:absolute;left:calc((var(--d) - 1) * 20% + 3px);top:var(--t);width:calc(20% - 6px);height:var(--h);border-radius:10px;animation-delay:calc(var(--d) * 90ms)}
+.hs-field b{position:absolute;left:calc((var(--d) - 1) * 20% + 3px);top:var(--t);width:calc(20% - 6px);height:var(--h);border-radius:10px}
+.hs-field b::after{animation-delay:calc((var(--d) - 1) * 45ms)}
 .hero:has(~.hero-stage.live) .hero-skeleton{opacity:0}
-.hero:has(~.hero-stage.live) .hs-field b{animation:none}
-@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
+.hero:has(~.hero-stage.live) .hs-field b::after{animation:none}
+@keyframes shimmer{to{transform:translateX(100%)}}
 @keyframes pop-in{from{opacity:0;transform:scale(.96) translateY(-4px)}}
 @keyframes notice-in{from{opacity:0;transform:translateY(8px) scale(.98)}}
 /* The empty card opening out into the week (unfold in app.js): a copy over the page, below the header and the drawer. */
@@ -774,10 +857,12 @@ hr{margin:30px 0 0;border:0}
 @keyframes sheet-in{from{transform:translateY(9svh)}}
 /* A course added from the list flies into its slot (fly() in app.js). */
 .flight{position:fixed;z-index:80;pointer-events:none}
-.flight i{display:block;width:100%;height:100%;border-radius:var(--r-block);background:var(--event-color);box-shadow:var(--shadow-md)}
-/* It lands in the block's own fill, so the hand-over to the real block is only the text arriving. */
-:root[data-theme=dark] .flight i{background:color-mix(in srgb,var(--event-color) 90%,var(--surface))}
-:root[data-theme=light] .flight i{background:color-mix(in srgb,var(--event-color) 30%,var(--surface));box-shadow:inset 4px 0 0 var(--event-color),var(--shadow-md)}
+.flight .flight-shadow{position:absolute;inset:0;border-radius:var(--r-block);box-shadow:var(--shadow-lg);opacity:0;pointer-events:none}
+.flight .flight-block,.flight .flight-dot{position:absolute;inset:0;display:block;width:100%;height:100%}
+.flight .flight-block{border-radius:var(--r-block);background:var(--event-color)}
+:root[data-theme=dark] .flight .flight-block{background:color-mix(in srgb,var(--event-color) 90%,var(--surface))}
+:root[data-theme=light] .flight .flight-block{background:color-mix(in srgb,var(--event-color) 30%,var(--surface));box-shadow:inset 4px 0 0 var(--event-color)}
+.flight .flight-dot{border-radius:50%;background:var(--event-color)}
 /* A removed block fades out where it stood (leave() in app.js); below the header and the course drawer. */
 .leaving{position:fixed;z-index:2;pointer-events:none}
 /* Wakes the docked 3D week when the page scrolls back up (week3d.js). */
@@ -790,8 +875,8 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
    them, over a page that holds still. */
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:var(--ease)}
 :root[data-vt=detail]::view-transition-old(root),:root[data-vt=detail]::view-transition-new(root){animation:none}
-:root[data-vt=detail] dialog[open]{animation:none}
-::view-transition-group(course-detail){animation-duration:280ms;animation-timing-function:var(--ease)}
+:root[data-vt=detail] dialog[open]{animation:none;transition:none}
+::view-transition-group(course-detail){animation-duration:320ms;animation-timing-function:var(--spring);overflow:clip;border-radius:var(--r-sheet)}
 ::view-transition-old(course-detail){height:100%;object-fit:cover;animation:fade-out .12s var(--ease) both}
 ::view-transition-new(course-detail){height:100%;object-fit:cover;object-position:top;animation:fade .22s .04s var(--ease) both}
 
@@ -802,7 +887,7 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .wide-layout .workspace{grid-template-columns:minmax(0,1fr)}
  .wide-layout .sidebar{display:none}
  .wide-layout .schedule-panel{padding-left:0;border-left:0}
- .wide-layout footer{padding-bottom:calc(52px + max(18px,env(safe-area-inset-bottom)) + 16px)}
+ .wide-layout footer{padding-bottom:calc(52px + max(18px,env(safe-area-inset-bottom, 0px)) + 16px)}
 }
 @media screen and (max-width:1180px){
  .brand-text small{display:none}
@@ -810,13 +895,13 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .notice{--fab-room:64px}
  .rail-close{display:inline-flex}
  /* Room for the floating rail button at the page end. */
- footer{padding-bottom:calc(52px + max(18px,env(safe-area-inset-bottom)) + 16px)}
+ footer{padding-bottom:calc(52px + max(18px,env(safe-area-inset-bottom, 0px)) + 16px)}
 }
 /* Tablet: the week takes the full width and the course rail slides over it. */
 @media screen and (min-width:861px) and (max-width:1180px){
  .workspace{grid-template-columns:minmax(0,1fr)}
  .schedule-panel{padding-left:0;border-left:0}
- .sidebar{position:fixed;top:calc(var(--bar) + 2px);left:12px;bottom:12px;z-index:45;width:min(340px,calc(100vw - 24px));max-height:none;padding:20px 18px 16px;border:1px solid transparent;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .2s var(--ease),visibility 0s .2s}
+ .sidebar{position:fixed;top:calc(var(--bar-safe) + 2px);left:max(12px,env(safe-area-inset-left, 0px));bottom:max(12px,env(safe-area-inset-bottom, 0px));z-index:45;width:min(340px,calc(100vw - 24px));max-height:none;padding:20px 18px 16px;border:1px solid transparent;border-radius:var(--r-lg);background:var(--surface);box-shadow:var(--shadow-lg),var(--highlight);transform:translateX(calc(-100% - 24px));visibility:hidden;transition:transform .2s var(--ease),visibility 0s .2s}
  .rail-open .sidebar{transform:none;visibility:visible;transition:transform .5s var(--ease)}
  :root[data-theme=dark] .sidebar{border-color:var(--line)}
 }
@@ -826,25 +911,28 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
 }
 .day-tabs,.day-none{display:none}
 @media screen and (max-width:860px){
+ html:has(body.rail-open){overflow:hidden}
  /* One day at a time: tabs over the agenda (app.js renderDayTabs), the chosen day's heading and meetings below. */
- .day-tabs{position:sticky;top:var(--bar);z-index:6;isolation:isolate;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 0 4px;padding:4px;border-radius:18px;background:linear-gradient(var(--fill),var(--fill)),var(--sheet);box-shadow:0 0 0 8px var(--sheet),0 -14px 0 8px var(--sheet)}
+ .day-tabs{position:sticky;top:var(--bar-safe);z-index:6;isolation:isolate;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;margin:0 0 4px;padding:4px;border-radius:18px;background:linear-gradient(var(--fill),var(--fill)),var(--sheet);box-shadow:0 0 0 8px var(--sheet),0 -14px 0 8px var(--sheet)}
  /* One ink pill slides under the chosen day, like the season thumb, rather than two buttons fading their fills. */
- .day-tabs::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;z-index:-1;width:calc((100% - 18px)/6);border-radius:14px;background:var(--text);transform:translateX(calc(var(--i,0)*(100% + 2px)));transition:transform .45s var(--spring)}
+ .day-tabs::before{content:'';position:absolute;top:4px;bottom:4px;left:4px;z-index:-1;width:calc((100% - 18px)/6);border-radius:14px;background:var(--text);transform:translateX(calc(var(--i,0)*(100% + 2px)));transition:transform 260ms var(--spring)}
+ .day-tabs.is-instant::before{transition-duration:0s!important}
  .day-tabs button{flex-direction:column;gap:1px;min-height:50px;padding:6px 0;border-radius:14px;background:none;color:var(--text-3);transition:color .2s var(--ease)}
- .day-tabs b{font-size:14px;font-weight:600;color:var(--text);transition:color .2s var(--ease)}
+ .day-tabs b{font-size:clamp(12px,3.6vw,14px);font-weight:600;color:var(--text);transition:color .2s var(--ease)}
  .day-tabs small{font-size:12px;font-variant-numeric:tabular-nums}
  .day-tabs [aria-pressed=true]{color:color-mix(in srgb,var(--sheet) 72%,var(--text))}
  .day-tabs [aria-pressed=true] b{color:var(--sheet)}
  .day-tabs .today b{text-decoration:underline 2px var(--accent);text-underline-offset:4px}
- .calendar[data-day="0"]>:is(.day-head,.day-column):not(:nth-child(2),:nth-child(8)),
- .calendar[data-day="1"]>:is(.day-head,.day-column):not(:nth-child(3),:nth-child(9)),
- .calendar[data-day="2"]>:is(.day-head,.day-column):not(:nth-child(4),:nth-child(10)),
- .calendar[data-day="3"]>:is(.day-head,.day-column):not(:nth-child(5),:nth-child(11)),
- .calendar[data-day="4"]>:is(.day-head,.day-column):not(:nth-child(6),:nth-child(12)){display:none}
- .calendar:not([data-day=all])>.day-head{position:static;padding-top:10px}
+ .day-group{display:block}
+ .calendar[data-day="0"]>.day-group:not([data-day-col="0"]),
+ .calendar[data-day="1"]>.day-group:not([data-day-col="1"]),
+ .calendar[data-day="2"]>.day-group:not([data-day-col="2"]),
+ .calendar[data-day="3"]>.day-group:not([data-day-col="3"]),
+ .calendar[data-day="4"]>.day-group:not([data-day-col="4"]){display:none}
+ .calendar:not([data-day=all]) .day-head{position:static;padding-top:10px}
  .day-none{display:block;margin:0;padding:8px 10px 40px}
- :root{--bar:68px;--dock:calc(max(92svh,540px) - 9svh)}
- .masthead{gap:8px;padding:8px max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+ :root{--bar:68px;--tabs-h:66px;--dock:calc(max(92svh,540px) - 9svh)}
+ .masthead{gap:8px;padding:calc(8px + env(safe-area-inset-top, 0px)) max(14px,env(safe-area-inset-right, 0px)) 8px max(14px,env(safe-area-inset-left, 0px))}
  .brand-text,.btn-label,.btn-extra{display:none}
  .header-actions>button,.data-menu>summary{width:44px;min-height:44px;padding:0;justify-content:center}
  /* Icon-only like its neighbours: the native picker still names the choices. */
@@ -853,7 +941,7 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .theme-control .chev{display:none}
  .theme-control select{width:44px;height:44px;padding:0;color:transparent}
  button{min-height:44px}
- .tag-action{min-height:0}
+ .tag-action{min-height:24px}
  .season-switch button{min-height:44px}
  .dialog-head>button,.icon-btn{width:44px;min-height:44px}
  .legend-bar select{height:44px}
@@ -861,25 +949,24 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .link-button{padding-block:6px}
  a{padding-block:6px}
  .course-title{margin-block:-6px;padding-block:6px}
- .meeting{scroll-margin-top:48px}
+ .meeting{scroll-margin-top:calc(var(--bar-safe) + var(--tabs-h) + 12px)}
  .hero{height:92svh;min-height:540px}
  /* Phones have no grid to land on: the stage stays under the sheet, which slides over it. */
  .hero-stage{z-index:0}
  .hero-stage.still{height:max(92svh,540px);clip-path:none}
- .hero-copy{left:16px;right:16px;top:calc(var(--bar) + 2svh);bottom:calc(9svh + 26px)}
+ .hero-copy{left:max(16px,env(safe-area-inset-left, 0px));right:max(16px,env(safe-area-inset-right, 0px));top:calc(var(--bar-safe) + 2svh);bottom:calc(9svh + 26px)}
  .hero-skeleton{inset:25% 0 auto;height:44%}
  .hs-board{width:min(100%,calc(42svh * 1.3))}
  .hero-title{font-size:clamp(48px,15.2vw,76px)}
  .hero-sub{margin-top:14px;font-size:15px}
  .hero-cta{min-height:46px;margin-top:20px}
- /* On the phone the countdown leads, and the card stays compact so the board keeps its room. */
- .next-card{grid-template-columns:minmax(0,1fr);gap:6px;width:100%;margin-top:10px;padding:12px 16px 14px;border-radius:20px}
- .nc-text{display:contents}
- .nc-label{grid-row:1}
- .nc-num{grid-row:2;font-size:64px;line-height:.9;text-align:left}
- .nc-name{grid-row:3;font-size:20px;line-height:1.1}
- .nc-meta{grid-row:4;font-size:14px}
- .nc-track{grid-row:5}
+ /* On the phone the countdown sits beside the title in a compact two-column card so the board keeps its room. */
+ .next-card{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 14px;width:100%;margin-top:10px;padding:14px 16px;border-radius:20px}
+ .nc-text{display:grid;gap:3px;min-width:0;grid-column:1;grid-row:1}
+ .nc-num{grid-column:2;grid-row:1;align-self:center;font-size:46px;line-height:.95;text-align:right}
+ .nc-name{font-size:18px;line-height:1.15}
+ .nc-meta{font-size:13px}
+ .nc-track{grid-column:1/-1;grid-row:2;margin-top:4px}
  /* A short or narrow phone leaves the week no room between the title and the facts at these sizes: the poster tightens so it keeps some. */
  @media (max-height:720px){
   .hero-title{font-size:clamp(44px,12.4vw,60px)}
@@ -889,12 +976,12 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
   .hero-sub{margin-top:8px}
   .hero-cta{min-height:44px;margin-top:12px}
   .next-card{margin-top:8px;padding:10px 14px 12px}
-  .nc-num{font-size:44px}
-  .nc-name{font-size:17px}
+  .nc-num{font-size:38px}
+  .nc-name{font-size:16px}
  }
  :root{--gutter:16px}
- main{margin-top:-9svh;padding:0 16px 20px;border-radius:24px 24px 0 0}
- footer{margin-bottom:-20px}
+ main{margin-top:-9svh;padding:0 max(16px,env(safe-area-inset-right, 0px)) 56px max(16px,env(safe-area-inset-left, 0px));border-radius:24px 24px 0 0}
+ footer{margin-bottom:0}
  /* The mark breaks into two rows of blocks, one for each line of the title. */
  .sign-off{flex-wrap:wrap;height:auto;font-size:9.4vw}
  .sign-off b{flex:0 0 calc((100% - 36px) / 9.5);height:calc(var(--h,.8) * max(17svh,2.4em));animation-name:block-up}
@@ -903,7 +990,7 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .season-switch button{min-width:0}
  #focusSchedule{display:none}
  .workspace{display:block}
- .sidebar{position:fixed;inset:auto 0 0;z-index:47;height:min(84dvh,760px);max-height:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-radius:24px 24px 0 0;background:var(--surface);box-shadow:0 -24px 60px -24px #0e0e0e66;transform:translateY(105%);visibility:hidden;transition:transform .2s var(--ease),visibility 0s .2s}
+ .sidebar{position:fixed;inset:auto 0 0;z-index:47;height:min(84dvh,760px);max-height:none;overscroll-behavior:contain;padding:10px max(16px,env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px,env(safe-area-inset-left, 0px));border-radius:24px 24px 0 0;background:var(--surface);box-shadow:0 -24px 60px -24px #0e0e0e66;transform:translateY(105%);visibility:hidden;transition:transform .2s var(--ease),visibility 0s .2s}
  .sidebar::before{content:'';flex-shrink:0;width:40px;height:4px;margin:0 auto 12px;border-radius:var(--pill);background:var(--line-strong)}
  /* Keeps the page covered while the sheet stretches past its top on the rubber band. */
  .sidebar::after{content:'';position:absolute;top:100%;left:0;right:0;height:120px;background:inherit}
@@ -911,33 +998,29 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
     take touch-action, so the sheet does). The course list is a scroller, which pans again. */
  .sidebar{touch-action:pinch-zoom}
  .rail-open .sidebar{transform:none;visibility:visible;transition:transform .5s var(--ease)}
- .workspace::after{content:'';position:fixed;inset:0;z-index:44;background:#0e0e0e59;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s var(--ease),visibility 0s .2s}
+ .workspace::after{content:'';position:fixed;inset:0;z-index:44;background:#0e0e0e59;opacity:0;visibility:hidden;pointer-events:none;touch-action:none;transition:opacity .2s var(--ease),visibility 0s .2s}
  .rail-open .workspace::after{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--ease)}
  :root[data-theme=dark] .sidebar{border-top:1px solid var(--line)}
  .sidebar-foot{display:none}
- .calendar-scroll{overflow:visible}
- .calendar{grid-template-columns:minmax(0,1fr)!important;padding:0 0 calc(52px + max(18px,env(safe-area-inset-bottom)) + 16px)}
+ .calendar-scroll{overflow:visible;touch-action:pan-y}
+ .calendar{grid-template-columns:minmax(0,1fr)!important;padding:0 0 calc(52px + max(18px,env(safe-area-inset-bottom, 0px)) + 16px)}
  .calendar>.time-head,.calendar>.time-axis,.hour-rule,.now-line{display:none}
- .calendar>:nth-child(2){grid-row:1}.calendar>:nth-child(8){grid-row:2}
- .calendar>:nth-child(3){grid-row:3}.calendar>:nth-child(9){grid-row:4}
- .calendar>:nth-child(4){grid-row:5}.calendar>:nth-child(10){grid-row:6}
- .calendar>:nth-child(5){grid-row:7}.calendar>:nth-child(11){grid-row:8}
- .calendar>:nth-child(6){grid-row:9}.calendar>:nth-child(12){grid-row:10}
  .day-head small{min-height:0}
  .day-head .today-word{display:inline}
  .day-head .today-word::after{content:', '}
- .day-head{position:sticky;top:var(--bar);z-index:5;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:10px;height:auto;padding:16px 0 10px 10px;border-bottom:0;box-shadow:-6px 0 0 var(--sheet),6px 0 0 var(--sheet)}
+ .day-head{position:sticky;top:calc(var(--bar-safe) + var(--tabs-h));z-index:5;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:10px;min-height:0;height:auto;padding:16px 0 10px 10px;border-bottom:0;box-shadow:-6px 0 0 var(--sheet),6px 0 0 var(--sheet)}
  .day-column{display:grid;gap:10px;height:auto;border-left:0}
+ .day-column.today{background:none}
  .meeting{position:static;width:auto!important;height:auto!important;min-height:64px}
  .meeting-content{padding:10px 12px}
  .meeting strong{font-size:14px}
  .schedule-panel{width:100%;padding-left:0;border-left:0}
- .schedule-top{gap:10px;padding:14px 0 10px}
+ .schedule-top{gap:10px;padding:18px 0 12px}
  .stats{grid-template-columns:1fr 1fr;row-gap:6px}
  .stats>*{padding:2px 14px}
  .stats>:nth-child(3){padding-left:0}
- .stats b{font-size:40px}
- .empty-state{margin:0 0 14px;padding:28px 16px calc(52px + max(18px,env(safe-area-inset-bottom)) + 18px)}
+ .stats b{font-size:clamp(28px,9.5vw,40px)}
+ .empty-state{margin:0 0 14px;padding:28px 16px calc(52px + max(18px,env(safe-area-inset-bottom, 0px)) + 18px)}
  .help-wide{display:none}
  .help-phone{display:inline}
  .meeting .event-clash{display:block;padding-top:4px;font-size:12px;font-weight:600;line-height:1.4}
@@ -946,9 +1029,12 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .checks{padding:0 16px 6px}
  .form-grid{grid-template-columns:1fr}
  /* Dialogs become bottom sheets on phones. */
- dialog{width:100%;max-width:none;max-height:88dvh;margin:auto 0 0;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px))}
- dialog[open]{animation:sheet-up .38s cubic-bezier(.32,.72,0,1)}
- @keyframes sheet-up{from{transform:translateY(100%)}}
+ dialog{width:100%;max-width:none;max-height:88dvh;margin:auto 0 0;border-radius:24px 24px 0 0;padding:22px max(18px,env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) max(18px,env(safe-area-inset-left, 0px))}
+ dialog[open]{transition:transform 340ms var(--ease-drawer)}
+ @starting-style{dialog[open]{opacity:1;transform:translateY(100%)}}
+}
+@media screen and (max-width:420px){
+ .schedule-heading .season-switch{width:100%;margin-left:0}
 }
 /* iOS zooms the page on focus of any field under 16px. */
 @media (pointer:coarse){input:not([type=checkbox],[type=color],[type=file]),select,textarea,.legend-bar select,.transfer-code{font-size:16px}}
@@ -959,12 +1045,28 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .scroll-docked .masthead::after{opacity:1}
  html:not(.scroll-docked) .rail-fab{opacity:0;visibility:hidden}
 }
-@media(prefers-reduced-transparency:reduce){dialog::backdrop{backdrop-filter:none;-webkit-backdrop-filter:none}}
-@media(prefers-contrast:more){:root{--line:var(--line-strong);--text-3:var(--text-2)}}
+@media(prefers-reduced-transparency:reduce){
+ dialog::backdrop{background:#0e0e0ebf;backdrop-filter:none;-webkit-backdrop-filter:none}
+ .masthead::after{background:var(--sheet);backdrop-filter:none;-webkit-backdrop-filter:none}
+ .hero-tip{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media(prefers-contrast:more){
+ :root,:root[data-theme=dark]{--line:var(--line-strong);--text-3:var(--text-2)}
+ :is(dialog,.data-menu-actions,.hero-tip,.sidebar){border-color:var(--line-strong)}
+}
 @media(forced-colors:active){
+ select:not(#theme){appearance:auto;-webkit-appearance:auto;padding-right:16px;background-image:none}
+ .filters select,.legend-bar select{padding-right:12px}
+ .day-column.today{background:none}
  .season-switch::before,.day-tabs::before{display:none}
  .season-switch button[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
  .day-tabs [aria-pressed=true],.day-tabs [aria-pressed=true] b{forced-color-adjust:none;background:Highlight;color:HighlightText}
+ :is(input,select,textarea,.meeting:is(.review,.conflict,.course-highlight,.trace)):focus-visible{outline:2px solid Highlight;outline-offset:2px}
+ .link-mark{border-color:CanvasText}
+ .selected .link-mark,.passed .link-mark{forced-color-adjust:none;background:Highlight;border-color:Highlight}
+ .gapped .link-mark,.lab-missing:not(.review,.passed,.gapped) .link-mark{border-color:Highlight}
+ .now-line::before,.now-line::after,.stats b::after,.nc-track i,.nc-dot,.nc-dot::after{forced-color-adjust:none;background:Highlight}
+ .event-state::before{forced-color-adjust:none;background:currentColor}
 }
 /* Touch: every control reaches the 44px target. */
 @media (pointer:coarse){
@@ -979,33 +1081,47 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
    Fine pointers and full motion only, and the block effects only on the grid (861px up); the now line's arrival is
    not pointer-driven and runs on touch too. */
 .hl-ch{display:inline-block;text-align:center}
-.time-pill{display:none}
+.time-pill,.time-guide{display:none}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .hero-cta::before{content:'';position:absolute;inset:-40% -25%;z-index:0;pointer-events:none;background:linear-gradient(112deg,transparent 35%,color-mix(in srgb,var(--sheet) 34%,transparent) 50%,transparent 65%);transform:translateX(-110%);transition:transform 0s}
+ .hero-cta:hover::before{transform:translateX(110%);transition:transform 620ms var(--ease)}
  .time-pill{position:fixed;left:0;top:0;z-index:5;display:block;padding:2px 6px;border-radius:var(--pill);background:var(--surface);color:var(--text);box-shadow:var(--shadow-md);font-size:12px;font-weight:600;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 120ms var(--ease)}
  .time-pill.is-on{opacity:1}
+ .time-guide{position:fixed;left:0;top:0;z-index:4;display:block;width:10px;height:2px;margin-top:-1px;border-radius:var(--pill);background:var(--accent);opacity:0;pointer-events:none;transition:opacity 120ms var(--ease)}
+ .time-guide.is-on{opacity:.85}
  .day-column::before{content:'';position:absolute;inset:0;background:var(--fill);opacity:0;pointer-events:none;transition:opacity 180ms var(--ease)}
  .day-column.is-hot::before{opacity:.5}
 }
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) and (min-width:861px){
- /* Lift and scale are the individual properties and the tilt is the transform, so the deal, flight and clear-away
-    animations (transform) compose with them. pointer.js springs --rx/--ry toward the pointer while a block is hovered. */
- .meeting{transition:translate 180ms var(--ease),scale 180ms var(--ease),box-shadow 180ms var(--ease),outline-offset .25s var(--ease)}
- .meeting:hover{translate:0 -3px;scale:1.02}
- .meeting.is-tilting,.meeting.is-tilting:active:not(:disabled){transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
- .meeting:active:not(:disabled){transform:none;scale:.985}
+ /* Lift and scale are the individual properties and the tilt is the transform (pointer.js sets el.style.transform
+    directly), so the deal, flight and clear-away animations compose with them. */
+ .meeting{--sheen:color-mix(in srgb,#fff 22%,transparent);transition:translate 160ms var(--ease),scale 160ms var(--ease)}
+ :root[data-theme=light] .meeting{--sheen:color-mix(in srgb,#fff 52%,transparent)}
+ .meeting::before{content:'';position:absolute;inset:0;z-index:0;border-radius:inherit;corner-shape:inherit;pointer-events:none;opacity:0;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),var(--sheen),transparent 68%);transition:opacity 180ms var(--ease)}
+ .meeting:hover::before,.meeting.is-tilting::before{opacity:1}
+ .meeting .meeting-content{position:relative;z-index:1}
+ .meeting:hover{translate:0 -4px;scale:1.022}
+ .meeting:active:not(:disabled){translate:0 0;scale:.985;transition-duration:110ms}
 }
 @media (prefers-reduced-motion:no-preference){
+ .course.selected.just .course-add .icon{animation:icon-add 280ms var(--spring) both}
+ .course:not(.selected).just .course-add .icon{animation:icon-remove 240ms var(--ease) both}
+ @keyframes icon-add{from{transform:rotate(-90deg) scale(.55);opacity:0}}
+ @keyframes icon-remove{from{transform:rotate(90deg) scale(.55);opacity:0}}
+ #conflictStat.is-cleared{animation:clash-clear 650ms var(--ease)}
+ @keyframes clash-clear{0%,22%{color:var(--success-text)}100%{color:var(--text)}}
+ .sign-off b{cursor:pointer;transform-origin:50% 100%}
  /* The now line arrives: the dot pops with a spring (bounce .35), then the line draws from the left. */
- .now-line.now-pre::before{scale:0}
+ .now-line.now-pre::before{scale:.9;opacity:0}
  .now-line.now-pre::after{transform:scaleX(0)}
  .now-line.now-arrive::before{animation:now-dot 400ms both;animation-timing-function:linear(0,0.0242,0.0871,0.1757,0.2793,0.3892,0.4987,0.6028,0.6982,0.7827,0.8552,0.9156,0.9641,1.0017,1.0295,1.0486,1.0606,1.0666,1.068,1.0659,1.0613,1.0551,1.048,1.0405,1.0331,1.026,1.0197,1.014,1.0092,1.0052,1.002,0.9996,0.9978,0.9965,0.9958,0.9954,0.9954,0.9955,0.9959,0.9963,0.9968,0.9973,0.9978,0.9983,0.9987,0.9991,0.9994,0.9997,0.9999,1.0001,1.0002)}
  .now-line.now-arrive::after{animation:now-draw 600ms 150ms var(--ease) both}
- @keyframes now-dot{from{scale:0}to{scale:1}}
+ @keyframes now-dot{from{scale:.9;opacity:0}to{scale:1;opacity:1}}
  @keyframes now-draw{from{transform:scaleX(0)}}
 }
 
 /* Squircle corners on every soft rectangle (not pills or dots): a superellipse that reads smoother than a circular arc. */
-@supports (corner-shape:squircle){:where(main,dialog,.next-card,.is-loading .stats b,.data-menu-actions,.data-menu-actions button,.hero-tip,input[type=file],.notice,.update-report,.course,.empty-state,.empty-icon,.checks,.checks li,.source-links>div,.meeting-option,.guide-rule,.transfer-code,.transfer-preview,.meeting,.sign-off b,.sk-field b,.hs-field b,.hs-board,.flight i,.sidebar){corner-shape:squircle}}
+@supports (corner-shape:squircle){:where(main,dialog,.next-card,.is-loading .stats b,.data-menu-actions,.data-menu-actions button,.hero-tip,input[type=file],.notice,.update-report,.course,.empty-state,.empty-icon,.checks,.checks li,.source-links>div,.meeting-option,.guide-rule,.transfer-code,.transfer-preview,.meeting,.sign-off b,.sk-field b,.hs-field b,.hs-board,.flight .flight-block,.flight .flight-shadow,.sidebar){corner-shape:squircle}}
 
 /* ---------- Print: one A4 landscape sheet; fitCalendar() sets --print-width and --print-scale ---------- */
 @page{size:A4 landscape;margin:0}
@@ -1016,8 +1132,8 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
     so a 100dvh body spilled a blank second page. */
  html,body{min-height:0;height:auto;background:var(--sheet);color:var(--text);print-color-adjust:exact;-webkit-print-color-adjust:exact}
  .workspace::after{display:none!important}
- .sprite,.skip,.hero,.hero-stage,.flight,.leaving,.dock-mark,.rail-fab,#focusSchedule,.season-switch,.masthead,.sidebar,footer,.notice,.update-report,.update-toast,.checks,.check-jump,.legend-bar>label,.legend-bar>.subtle,.empty-state,.sheet-skeleton,.inline-note,dialog{display:none!important}
- main{width:297mm;max-width:none;margin:0;padding:9mm;border-radius:0;box-shadow:none;background:var(--sheet);animation:none}
+ .sprite,.skip,.hero,.hero-stage,.flight,.leaving,.dock-mark,.rail-fab,#focusSchedule,.season-switch,.masthead,.sidebar,footer,.notice,.update-report,.update-toast,.checks,.check-jump,.legend-bar>label,.legend-bar>.subtle,.sheet-skeleton,.inline-note,dialog,.time-guide,.meeting::before,.nc-dot,.nc-dot::after{display:none!important}
+ main{width:297mm;max-width:none;margin:0;padding:9mm;border-top:0;border-radius:0;box-shadow:none;background:var(--sheet);animation:none}
  .workspace{display:block;width:100%;height:191mm;border:0}
  /* Printing mid-morph (or from the hero) still prints the whole week. */
  #calendarWrap,.empty-state{opacity:1!important}
@@ -1029,23 +1145,30 @@ dialog.closing::backdrop{opacity:0;transition:opacity .16s var(--ease)}
  .stats{display:flex;flex-wrap:nowrap;width:auto}
  /* A printed week is used on other days: no today marking. */
  .hour-rule::before{display:none}
+ .day-column.today{background:none!important}
  .day-head.today{background:var(--sheet)}
  .day-head.today small{color:var(--text-3)}
  .day-head.today b{margin:0;padding:0;background:none;color:inherit}
  .day-head .today-word{display:none}
- .now-line,.time-pill,.meeting .event-state{display:none}
+ .now-line,.time-pill,.meeting .event-state,.nc-track i{display:none}
  .stats>*{min-width:70px;padding:0 10px}
  .stats b{font-size:20px;letter-spacing:-.02em}
- .stats b{margin-bottom:0;padding-bottom:0}.stats b::before,.stats b::after{content:none}
+ .stats b{margin-bottom:0;padding-bottom:0}:root .stats b::before,:root .stats b::after{content:none!important}
+ .stats>button:has(.has-conflict) .tb-label{text-decoration:none}
  .calendar-scroll{margin:0;overflow:visible}
- .calendar{min-width:0;padding-bottom:2mm}
+ .calendar{grid-template-columns:54px minmax(0,var(--w0,1fr)) minmax(0,var(--w1,1fr)) minmax(0,var(--w2,1fr)) minmax(0,var(--w3,1fr)) minmax(0,var(--w4,1fr));min-width:0;padding-bottom:2mm}
  .time-axis,.time-head{position:relative;left:auto}
  .day-head{height:auto;min-height:10mm;padding-block:1mm}
  .day-head b{font-size:11px}
  .day-head small{min-height:0;font-size:8px}
- .meeting{padding:0;overflow:hidden;transform:none!important;opacity:1!important;box-shadow:none!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .meeting{padding:0;overflow:hidden;transform:none!important;translate:none!important;scale:none!important;opacity:1!important;background-image:none;box-shadow:var(--block-bar)!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .meeting.review{background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,currentColor 28%,transparent) 3px 5px)!important;background-size:10px 100%!important;background-position:right top!important;background-repeat:no-repeat!important}
+ .meeting.conflict{box-shadow:var(--block-inset),var(--block-bar)!important}
  .meeting.course-highlight,.meeting.trace,.meeting:focus-visible{outline:none!important}
  .meeting-content{padding:1.2mm}
+ :root[data-theme=light] .meeting .meeting-content{padding-left:2.4mm}
+ .empty-state{min-height:0;margin:12mm 0;padding:8mm;background:none}
+ .empty-state .empty-icon,.empty-state button{display:none!important}
  .meeting strong{font-size:9px;line-height:1.25}
  .meeting .event-time,.meeting .event-room{font-size:8px;line-height:1.4}
  .meeting .event-teacher{display:none}

@@ -11,12 +11,13 @@ colors:
   hairline-strong: "#c4c8d0"
   ink: "#121318"
   ink-2: "#3c3f48"
-  ink-3: "#62666f"
+  ink-3: "#565a63"
   neon-pink: "#ef1a84"
   neon-pink-hover: "#d40f72"
   on-accent: "#0e0e0e"
   accent-soft: "#ef1a8414"
-  success: "#0f7a3d"
+  success: "#0c6632"
+  success-text: "#0a582b"
   success-soft: "#0f7a3d14"
   warning: "#985200"
   warning-soft: "#e8890c1a"
@@ -33,7 +34,7 @@ colors:
   dark-hairline-strong: "#36363c"
   dark-ink: "#f2f2f2"
   dark-ink-2: "#bdbdbd"
-  dark-ink-3: "#8f8f8f"
+  dark-ink-3: "#9e9e9e"
   dark-neon-pink: "#ff4fa8"
   dark-neon-pink-hover: "#ff73ba"
   dark-accent-soft: "#ff4fa81f"
@@ -69,14 +70,14 @@ typography:
     letterSpacing: "-0.045em"
   stat:
     fontFamily: "Geologica, 'Noto Sans', system-ui, sans-serif"
-    fontSize: "clamp(44px, 5.8vw, 92px)"
+    fontSize: "clamp(32px, 4.4vw, 92px)"
     fontWeight: 300
     lineHeight: 1.2
     letterSpacing: "-0.045em"
     fontFeature: "tnum"
   stat-phone:
     fontFamily: "Geologica, 'Noto Sans', system-ui, sans-serif"
-    fontSize: "40px"
+    fontSize: "clamp(28px, 9.5vw, 40px)"
     fontWeight: 300
     lineHeight: 1.2
     letterSpacing: "-0.045em"
